@@ -583,8 +583,7 @@ function projectFact(project, key) {
       return design
         ? el('div', { className: 'links' },
             link(`${design.label} (PDF)`, design.view),
-            design.page ? link('Веб-версия', design.page) : null,
-            design.download ? link('Скачать DOCX', design.download, true) : null)
+            design.page ? link('Веб-версия', design.page) : null)
         : el('span', { className: 'pending', textContent: 'Пока нет' });
     }
     case 'browserGame': return maybeLink('Играть', project.browserGame);
