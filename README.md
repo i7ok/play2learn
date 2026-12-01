@@ -44,7 +44,7 @@
 
 **Теперь возвращайся к разработке. Твоя игра сама себя не придумает.** 🚀
 
-[🎮 Вернуться к презентации Play2Learn](https://i7ok.github.io/play2learn/)
+[🎮 Вернуться к презентации Play2Learn](https://i7ok.github.io/play2learn/presentation.html) · [📋 Шпаргалка и работы студентов](https://i7ok.github.io/play2learn/)
 
 
 ### Изображения классических игр
