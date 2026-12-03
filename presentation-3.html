@@ -1,0 +1,773 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>А где здесь фан?</title><style>
+:root {
+  --violet: #6008c4;
+  --violet-soft: #eee2fb;
+  --ink: #211533;
+  --muted: #514262;
+  --paper: #f7f3fc;
+  --line: #dfd3ed;
+  --good: #12623e;
+  --good-bg: #e9f8ee;
+  --warn: #765200;
+  --warn-bg: #fff7d9;
+  --bad: #9f253a;
+  --bad-bg: #fff0f2;
+  --gutter: clamp(20px, 7vw, 112px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  overflow-x: clip;
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: clamp(16px, 1.55vw, 22px)/1.45 "Geist", "Inter", "Segoe UI", sans-serif;
+}
+.brand { position: absolute; top: clamp(16px, 3.5vh, 38px); left: var(--gutter); }
+.brand a { display: block; border-radius: 6px; }
+.brand a:focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+.brand img { display: block; width: clamp(78px, 8vw, 118px); height: auto; filter: brightness(0); }
+.deck {
+  width: min(100%, 1600px);
+  height: 100dvh;
+  overflow: clip;
+  margin-inline: auto;
+  padding: clamp(59px, 9vh, 86px) var(--gutter) max(64px, calc(env(safe-area-inset-bottom) + 48px));
+  display: flex;
+  align-items: center;
+}
+.slide { display: none; flex: none; width: 100%; scale: var(--slide-scale, 1); }
+.slide.active { display: block; }
+h1, h2, h3 { text-wrap: balance; }
+h1, h2 { margin: 0 0 .34em; font-weight: 800; line-height: 1.02; letter-spacing: -.05em; }
+h1 { font-size: clamp(52px, 8.5vw, 142px); }
+h2 { font-size: clamp(34px, 5.1vw, 78px); max-width: 22ch; }
+h3 { margin: 0 0 .35em; font-size: 1.08em; line-height: 1.2; }
+p { margin: .5em 0 1em; }
+.slide > :last-child, .card > :last-child { margin-bottom: 0; }
+.eyebrow { margin-bottom: 1.1em; color: var(--violet); font-size: max(12px, .66em); font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.lead { max-width: 60ch; font-size: 1.13em; color: var(--muted); }
+.highlight, .note, li::marker { color: var(--violet); }
+.note { font-weight: 650; }
+.mini { font-size: .78em; color: var(--muted); }
+.grid { display: grid; gap: clamp(10px, 1.4vw, 22px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 1.9vw, 28px); }
+.card p, .card li { font-size: .88em; color: var(--muted); }
+.card p { margin: .3em 0 0; }
+.tag { display: inline-block; margin-bottom: .6em; padding: .3em .7em; border-radius: 5px; background: var(--violet-soft); color: var(--violet); font-size: .72em; font-weight: 750; }
+ul, ol { padding-left: 1.3em; }
+li { margin: .4em 0; }
+ol li::marker { font-weight: 800; }
+a { color: var(--violet); text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+code, kbd { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+body:has(.cover.active) { background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); color: #fff; }
+body:has(.cover.active) .brand img { filter: none; }
+.cover { position: relative; isolation: isolate; }
+.cover .highlight { color: #e3ccff; }
+.cover .eyebrow, .cover .lead, .cover .mini { color: #f5eaff; }
+.cover .lead { max-width: 48ch; }
+.cover::after {
+  content: ""; position: absolute; z-index: -1; right: 0; top: 50%; width: 38%; aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(135deg, #f1cfff 0 13%, transparent 13% 25%);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%); opacity: .22;
+}
+.slide-number { position: absolute; top: clamp(16px, 3.5vh, 38px); right: var(--gutter); color: var(--violet); font-size: clamp(16px, 1.5vw, 22px); font-weight: 750; font-variant-numeric: tabular-nums; }
+body:has(.cover.active) .slide-number, body:has(.final.active) .slide-number { color: #e3ccff; }
+.controls { position: fixed; z-index: 1; right: var(--gutter); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+button {
+  min-width: 42px; min-height: 42px; background: #fff; color: var(--violet);
+  border: 1px solid var(--line); border-radius: 9px;
+  font-family: inherit; font-weight: 700; font-size: 18px; cursor: pointer;
+}
+button:hover { background: var(--violet-soft); }
+button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slide.measuring { position: absolute; visibility: hidden; pointer-events: none; }
+
+/* Титул: три встречи */
+.stages { display: flex; flex-wrap: wrap; gap: .5em; margin-top: 1.6em; padding: 0; list-style: none; font-size: .8em; }
+.stages li { margin: 0; padding: .45em .9em; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; color: #f5eaff; }
+.stages li.now { background: #fff; color: var(--violet); font-weight: 750; border-color: #fff; }
+.stages li::marker { content: none; }
+
+/* Слайд 2: эскиз против готовой игры (схемы, не скриншоты) */
+.sketch { display: grid; gap: 10px; padding: 14px; border-radius: 12px; aspect-ratio: 16 / 9; }
+.sketch.grey { background: #e9e6ee; border: 2px dashed #b9b1c6; }
+.sketch.grey i { background: #c9c2d4; border-radius: 3px; }
+.sketch.final { background: linear-gradient(180deg, #8fd3ff 0 55%, #6bbf59 55%); border: 2px solid #3f8a35; }
+.sketch.final i { border-radius: 6px; }
+.sketch { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); }
+.sketch .hero { grid-area: 3 / 2 / 4 / 3; }
+.sketch .plat1 { grid-area: 4 / 1 / 5 / 4; }
+.sketch .plat2 { grid-area: 3 / 4 / 4 / 7; }
+.sketch .goal { grid-area: 2 / 6 / 3 / 7; }
+.sketch.final .hero { background: #ff6b3d; border-radius: 50% 50% 8px 8px; }
+.sketch.final .plat1, .sketch.final .plat2 { background: #8b5a2b; box-shadow: inset 0 6px #5fae4e; }
+.sketch.final .goal { background: #ffd23f; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,210,63,.35); }
+.sketch-caption { margin-top: .5em; font-size: .8em; color: var(--muted); }
+.big-def { max-width: 26ch; font-size: clamp(26px, 3.2vw, 50px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+
+/* Слайд 4: один аспект за раз, главное — фан */
+.aspects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: clamp(8px, 1.2vw, 18px); align-items: stretch; }
+.aspect { opacity: .72; }
+.aspect h3 { margin-bottom: .1em; }
+.fun-main { opacity: 1; display: grid; align-content: center; gap: .2em; background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 18px 40px -24px rgba(64, 8, 140, .8); }
+.fun-main h3 { font-size: 1.5em; }
+.fun-main p { color: #f1e6ff; font-size: .95em; }
+.fid-main { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 18px 40px -24px rgba(64, 8, 140, .8); }
+.fid-main .tag { background: rgba(255, 255, 255, .18); color: #fff; }
+.fid-main p { color: #f1e6ff; }
+.fid-main .fun-badge { display: inline-block; margin: 0 .5em .6em 0; }
+.fun-badge { justify-self: start; padding: .25em .65em; border-radius: 99px; background: #fff; color: var(--violet); font-size: .66em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 850px) {
+  .aspects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fun-main { grid-column: 1 / -1; }
+}
+
+/* Потоки */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; margin: .4em 0; padding: 0; list-style: none; }
+.flow li { margin: 0; padding: .5em .85em; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 650; }
+.flow li + li::before { content: "→"; margin: 0 .5em 0 -.1em; color: var(--muted); font-weight: 400; }
+.flow li.bad { background: var(--bad-bg); border-color: #f2c2cb; color: var(--bad); }
+.flow li.good { background: var(--good-bg); border-color: #b5e0c5; color: var(--good); }
+.flow li.loop { background: var(--violet-soft); border-color: #d2bdf0; color: var(--violet); }
+.flow-label { margin: 1em 0 .2em; font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.punch { margin-top: 1.2em; padding: .7em 1em; border-left: 4px solid var(--violet); border-radius: 0 12px 12px 0; background: #fff; font-weight: 700; }
+
+/* Четыре составляющие */
+.symbol { display: inline-grid; place-items: center; min-width: 2em; height: 2em; margin-bottom: .45em; padding-inline: .35em; border-radius: 8px; color: #234f9d; background: #e7efff; font-size: .83em; font-weight: 750; }
+.symbol svg { width: 1.3em; height: 1.3em; }
+.symbol.sound { color: #6622a1; background: #f0e5fc; }
+.symbol.mechanics { color: #13624b; background: #e6f5ed; }
+.symbol.fun { color: #815111; background: #fff1d9; }
+.chips { display: flex; flex-wrap: wrap; gap: .4em; margin-top: 1em; padding: 0; list-style: none; font-size: .78em; }
+.chips li { margin: 0; padding: .3em .7em; border-radius: 99px; background: #fff; border: 1px solid var(--line); }
+.chips li::marker { content: none; }
+
+/* Таблицы-сравнения */
+.pairs { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: .9em; }
+.pairs th { padding: .65em 1em; background: var(--violet-soft); color: var(--violet); font-size: .78em; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.pairs td { padding: .6em 1em; border-top: 1px solid var(--line); vertical-align: top; }
+.pairs td:first-child { font-weight: 700; width: 34%; }
+.pairs.wide td:first-child { width: 44%; font-weight: 600; }
+
+/* Формула гипотезы */
+.formula { font-size: clamp(24px, 3vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.formula b { display: inline-block; min-width: 1.3em; padding: 0 .2em; border-radius: 8px; background: var(--violet); color: #fff; text-align: center; }
+.example { margin-top: 1em; padding: .8em 1.1em; border-radius: 12px; background: #fff; border: 1px dashed #c9b4e6; font-size: .86em; color: var(--muted); }
+.example strong { color: var(--ink); }
+
+/* Цикл */
+.cycle-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: center; }
+.cycle { width: 100%; max-width: 460px; height: auto; justify-self: center; }
+.cycle text { font: 700 15px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); }
+.cycle .node { fill: #fff; stroke: var(--violet); stroke-width: 2; }
+.cycle .arc { fill: none; stroke: #c9b4e6; stroke-width: 3; marker-end: url(#arrow); }
+
+/* Решения */
+.verdict { border-width: 2px; }
+.verdict.go { background: var(--good-bg); border-color: #23835a; }
+.verdict.fix { background: var(--warn-bg); border-color: #b98508; }
+.verdict.stop { background: var(--bad-bg); border-color: #cb344f; }
+.verdict.go h3 { color: var(--good); }
+.verdict.fix h3 { color: var(--warn); }
+.verdict.stop h3 { color: var(--bad); }
+
+/* Что объединяет эти игры */
+.titles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.titles li { margin: 0; }
+.titles a { display: grid; align-content: end; min-height: 6.2em; padding: .7em .9em; border-radius: 14px; background: linear-gradient(180deg, rgba(20, 8, 40, .05) 20%, rgba(20, 8, 40, .88)), var(--img, none) center / cover, #2a1a40; border: 1px solid var(--line); color: #fff; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.titles a small { color: #e8dcf7; }
+.titles a:hover { border-color: var(--violet); }
+.titles small { color: var(--muted); font-size: .7em; font-weight: 600; letter-spacing: 0; }
+.reveal-answer { visibility: hidden; margin-top: 1em; font-size: 1.1em; }
+.step-revealed .reveal-answer { visibility: visible; }
+.reveal-question { margin-top: 1em; color: var(--violet); font-weight: 750; }
+.step-revealed .reveal-question { display: none; }
+
+/* Кейсы: большие кадры, минимум текста */
+.case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em 1em; margin-bottom: .7em; }
+.case-head .eyebrow { flex-basis: 100%; margin-bottom: .3em; }
+.case-head h2 { max-width: none; margin: 0; }
+.case-meta { color: var(--muted); font-size: .85em; }
+.shots { display: grid; gap: clamp(8px, 1vw, 14px); margin-bottom: clamp(10px, 1.4vw, 18px); }
+.shots.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shots.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shot { min-width: 0; margin: 0; }
+.shot img { display: block; width: 100%; height: clamp(150px, 36vh, 360px); object-fit: cover; border-radius: 12px; background: #1f1530; }
+.shots.n3 .shot img { height: clamp(130px, 30vh, 300px); }
+.shot.proto img { outline: 4px solid #f2b04b; outline-offset: -4px; }
+.shot figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2em .6em; margin-top: .35em; }
+.shot figcaption b { padding: .15em .6em; border-radius: 6px; background: var(--violet); color: #fff; font-size: .72em; letter-spacing: .06em; text-transform: uppercase; }
+.shot.proto figcaption b { background: #b45309; }
+.shot figcaption .src { font-size: .62em; color: var(--muted); }
+.case-bottom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(10px, 1.6vw, 24px); align-items: stretch; }
+.case blockquote { margin: 0; padding: clamp(12px, 1.4vw, 20px); border-left: 4px solid var(--violet); border-radius: 0 14px 14px 0; background: #fff; }
+.case blockquote .en { margin: 0; font-size: 1.05em; font-weight: 750; line-height: 1.25; }
+.case blockquote .ru { margin: .35em 0 0; color: var(--muted); font-size: .85em; }
+.case blockquote footer { margin-top: .45em; font-size: .68em; color: var(--muted); }
+.case-lesson { display: grid; align-content: center; gap: .45em; padding: clamp(12px, 1.4vw, 20px); border-radius: 14px; background: var(--violet); color: #fff; }
+.case-lesson p { margin: 0; }
+.case-lesson .change { color: #e8dcf7; font-size: .78em; }
+.case-lesson .change b { color: #fff; }
+.case-lesson .lesson-text { font-size: 1.02em; font-weight: 750; line-height: 1.25; }
+.sources { margin: .7em 0 0; font-size: .64em; color: var(--muted); }
+.sources a { margin-right: .9em; white-space: nowrap; }
+
+/* Матрица */
+.matrix-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; max-width: 900px; }
+.axis-y { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; color: var(--muted); font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.axis-x { grid-column: 2; text-align: center; color: var(--muted); font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matrix .card { min-height: 5.4em; }
+.matrix .target { background: var(--violet); border-color: var(--violet); color: #fff; }
+.matrix .target p { color: #f1e6ff; }
+
+/* Нужно / пока не нужно */
+.need li::marker { content: "✓  "; color: var(--good); }
+.skip li::marker { content: "—  "; color: var(--bad); }
+.need, .skip { margin: 0; }
+
+/* Сеттинг */
+.scene { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.scene-top { display: flex; justify-content: space-between; padding: .5em .8em; font-size: .78em; font-weight: 700; color: #fff; }
+.scene.pvz .scene-top { background: #6a3fd6; }
+.scene.zombie .scene-top { background: #4b5a2e; }
+.scene svg { display: block; width: 100%; height: auto; }
+.scene-rules { margin: 0; padding: .5em .9em .7em; font-size: .78em; color: var(--muted); }
+
+/* Промпты */
+.prompt { margin: 0; padding: .9em 1.1em; border-radius: 12px; font: .86em/1.45 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; }
+.prompt.bad { background: var(--bad-bg); border: 1px solid #f2c2cb; }
+.prompt.good { background: var(--good-bg); border: 1px solid #b5e0c5; }
+.files { margin: 0; padding: 1em 1.2em; border-radius: 14px; background: #1f1530; color: #efe6ff; font: .9em/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
+.files span { color: #a98bd6; }
+
+/* Демонстрация: кратчайший путь */
+.demo-slide h2 { max-width: none; font-size: clamp(30px, 3.8vw, 58px); }
+.demo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(12px, 1.8vw, 26px); align-items: start; }
+.demo-board { position: relative; border-radius: 16px; border: 1px solid var(--line); background: #fff; overflow: hidden; }
+.demo-board svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.demo-board .edge { stroke: #cdbfe0; stroke-width: 3; }
+.demo-board .edge.on { stroke: var(--violet); stroke-width: 6; }
+.demo-board .edge.opt { stroke: #23835a; stroke-width: 6; stroke-dasharray: 10 7; }
+.demo-board .w { font: 700 15px ui-monospace, Menlo, monospace; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.demo-board .n { cursor: pointer; outline: none; }
+.demo-board .n circle { fill: #fff; stroke: #9c87ba; stroke-width: 2.5; }
+.demo-board .n text { font: 800 17px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); pointer-events: none; }
+.demo-board .n .city { font-size: 12px; font-weight: 700; }
+.demo-board .n.reach circle { stroke: var(--violet); stroke-width: 3; }
+.demo-board .n.in circle, .demo-board.city .n.in circle { fill: var(--violet-soft); stroke: var(--violet); }
+.demo-board .n.cur circle, .demo-board.city .n.cur circle { fill: var(--violet); stroke: var(--violet); }
+.demo-board .n.cur text:not(.city) { fill: #fff; }
+.demo-board .n.start circle { stroke: #23835a; stroke-width: 3.5; }
+.demo-board .n.goal circle { stroke: #b98508; stroke-width: 3.5; }
+.demo-board .n:focus-visible circle { stroke: #ff7a00; stroke-width: 5; }
+.demo-board.city { background: #eef0e8; }
+.demo-board.city .edge { stroke: #b8b3a6; stroke-width: 9; stroke-linecap: round; }
+.demo-board.city .edge.on { stroke: var(--violet); stroke-width: 10; }
+.demo-board.city .edge.opt { stroke: #23835a; stroke-width: 8; stroke-dasharray: 12 8; stroke-linecap: butt; }
+.demo-board.city .lane { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 6 6; pointer-events: none; }
+.demo-board.city .n circle { fill: #fff8e6; }
+.demo-board .blocks rect { fill: #dfe2d6; }
+.demo-panel { display: grid; gap: 10px; font-size: .82em; }
+.demo-panel .card { padding: 12px 14px; }
+.demo-stat { display: flex; justify-content: space-between; gap: 10px; }
+.demo-stat b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.demo-msg { min-height: 2.8em; padding: .6em .8em; border-radius: 10px; background: var(--violet-soft); color: var(--ink); }
+.demo-msg.err { background: var(--bad-bg); color: var(--bad); }
+.demo-msg.ok { background: var(--good-bg); color: var(--good); }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-actions button { min-height: 36px; padding: 0 .8em; font-size: 14px; }
+.demo-actions button.primary { background: var(--violet); color: #fff; border-color: var(--violet); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { min-height: 32px; border: 0; border-radius: 0; font-size: 13px; padding: 0 .8em; }
+.seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+.fuel { height: 10px; border-radius: 99px; background: #eee; overflow: hidden; }
+.fuel i { display: block; height: 100%; background: #23835a; transition: width .2s; }
+.fuel.low i { background: #cb344f; }
+.dijkstra { margin: 0; padding-left: 1.2em; font-size: .92em; }
+.dijkstra li { margin: .2em 0; }
+.demo-log summary { cursor: pointer; font-weight: 700; }
+.demo-log pre { max-height: 9em; overflow: auto; margin: .5em 0 0; font: 11px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+.demo-question { margin-top: .7em; font-weight: 700; color: var(--violet); }
+
+/* Домашнее задание и финал */
+.hw { columns: 2; column-gap: 2em; margin: 0; font-size: .9em; }
+.hw li { break-inside: avoid; }
+.template { margin: 0; padding: .9em 1.1em; border-radius: 12px; background: #1f1530; color: #efe6ff; font: .72em/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
+.final { position: relative; isolation: isolate; }
+body:has(.final.active) { background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); color: #fff; }
+body:has(.final.active) .brand img { filter: none; }
+.final h2 { max-width: 18ch; font-size: clamp(36px, 5.6vw, 86px); }
+.final .lead { color: #f5eaff; max-width: 46ch; }
+
+@media (max-width: 850px) {
+  .grid.three, .grid.four, .titles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-bottom, .cycle-layout, .demo { grid-template-columns: 1fr; }
+  .shot img, .shots.n3 .shot img { height: clamp(90px, 22vh, 200px); }
+  .hw { columns: 1; }
+}
+@media (max-width: 560px) {
+  .grid, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  h1 { font-size: clamp(44px, 12vw, 68px); }
+  .cover::after { width: 52%; opacity: .12; }
+  .pairs { font-size: .8em; }
+  .pairs td, .pairs th { padding: .5em .6em; }
+}
+@media (max-height: 760px) {
+  .brand { top: 16px; }
+  .brand img { width: 86px; }
+  h2 { font-size: clamp(31px, 4.6vw, 59px); }
+  .eyebrow { margin-bottom: .6em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-revealed .reveal-answer { animation: pop-in 300ms ease-out both; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } }
+}
+
+/* ===== Лекция 2: фан ===== */
+.motives { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); }
+.motive { display: flex; align-items: center; gap: .7em; padding: clamp(12px, 1.4vw, 20px); border-radius: 14px; background: #fff; border: 1px solid var(--line); font-weight: 750; }
+.motive i { flex: none; display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 10px; background: var(--violet-soft); color: var(--violet); font-style: normal; font-size: 1.1em; }
+.statement { max-width: 30ch; font-size: clamp(24px, 2.9vw, 44px); font-weight: 800; line-height: 1.15; letter-spacing: -.03em; }
+
+.job { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.6vw, 24px); }
+.job figure { margin: 0; overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #fff; }
+.job svg { display: block; width: 100%; height: auto; }
+.job figcaption { display: flex; justify-content: space-between; gap: .6em; padding: .55em .9em; font-size: .78em; }
+.job figcaption b { font-size: 1.05em; }
+.job figcaption span { color: var(--muted); font-size: .9em; }
+.same { margin: .8em 0 0; text-align: center; color: var(--muted); font-size: .82em; }
+.same b { color: var(--ink); }
+
+.job-title { max-width: none; margin-bottom: .45em; font-size: clamp(28px, 3.4vw, 52px); }
+.job { gap: clamp(12px, 1.8vw, 28px); }
+.job figcaption { padding: .6em 1em; font-size: .85em; }
+.job-reveal { display: grid; margin-top: .7em; }
+.job-reveal > * { grid-area: 1 / 1; margin: 0; align-self: center; }
+.job-reveal .reveal-question { color: var(--violet); font-weight: 750; }
+.step-revealed .job-reveal .reveal-question { display: block; visibility: hidden; }
+.same { margin: .6em 0 0; }
+.games { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1vw, 14px); }
+.game { position: relative; overflow: hidden; min-height: clamp(110px, 17vh, 170px); border-radius: 14px; background: var(--img) center / cover, #2a1a40; }
+.game::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(20, 8, 40, 0) 25%, rgba(20, 8, 40, .9)); }
+.game div { position: absolute; z-index: 1; left: .8em; right: .8em; bottom: .65em; color: #fff; }
+.game b { display: block; font-size: 1.05em; line-height: 1.15; }
+.game span { color: #e8dcf7; font-size: .8em; }
+
+.genres .game small { display: block; margin-top: .15em; color: #cbb8e6; font-size: .68em; }
+.genres .fun-only { outline: 3px solid #ffd23f; outline-offset: -3px; }
+.genres .fun-only::before { content: "веселье"; position: absolute; z-index: 2; top: .5em; right: .5em; padding: .15em .5em; border-radius: 99px; background: #ffd23f; color: #211533; font-size: .62em; font-weight: 800; text-transform: uppercase; letter-spacing: .06em; }
+.keys { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(8px, 1.2vw, 16px); }
+.key { overflow: hidden; border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.key img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.key div { padding: .7em .9em .9em; }
+.key b { display: block; color: var(--violet); font-size: 1.1em; }
+.key p { margin: .2em 0 0; font-size: .85em; color: var(--muted); }
+.key small { display: block; margin-top: .4em; font-size: .72em; color: var(--muted); }
+.cite { margin: .9em 0 0; font-size: .7em; color: var(--muted); }
+
+.thesis { margin-top: 1em; padding: .8em 1.1em; border-radius: 14px; background: var(--violet); color: #fff; font-size: 1.05em; font-weight: 750; }
+.pairs.three td:first-child { width: auto; }
+.pairs.three td:last-child { color: var(--violet); font-weight: 700; }
+
+.needs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+.need-card { padding: clamp(16px, 2vw, 28px); border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.need-card i { display: grid; place-items: center; width: 2.6em; height: 2.6em; margin-bottom: .6em; border-radius: 12px; background: var(--violet-soft); color: var(--violet); font-style: normal; font-size: 1.1em; }
+.need-card h3 { font-size: 1.2em; }
+.need-card p { margin: 0; color: var(--muted); font-size: .95em; }
+
+.xp { display: grid; place-items: center; min-height: 52vh; text-align: center; }
+.xp p { margin: 0; font-size: clamp(30px, 4.6vw, 72px); font-weight: 800; line-height: 1.15; letter-spacing: -.04em; }
+.xp .plus { color: var(--violet); }
+.xp small { display: block; margin-top: 1.2em; color: var(--muted); font-size: clamp(15px, 1.4vw, 21px); font-weight: 500; letter-spacing: 0; }
+
+.route-demo { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: clamp(12px, 1.8vw, 26px); align-items: start; }
+.route-map { overflow: hidden; border-radius: 16px; border: 1px solid var(--line); background: #f1f3ea; }
+.route-map.zombie { background: #e6e8dc; }
+.route-map svg { display: block; width: 100%; height: auto; }
+.route-map .road { fill: none; stroke: #b8b3a6; stroke-width: 22; stroke-linecap: round; cursor: pointer; }
+.route-map .road:hover, .route-map .road:focus-visible { stroke: #a89fc0; outline: none; }
+.route-map .road.picked { stroke: var(--violet); }
+.route-map .lane { fill: none; stroke: #fff; stroke-width: 2; stroke-dasharray: 8 8; pointer-events: none; }
+.route-map .danger { fill: #cb344f; opacity: 0; transition: opacity .2s; }
+.route-map.risk .danger { opacity: .22; }
+.route-map text { font: 700 15px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); }
+.route-map .pin { fill: var(--violet); }
+.route-panel { display: grid; gap: 10px; font-size: .82em; }
+.route-panel .card { padding: 12px 14px; }
+.toggle-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 10px; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { min-height: 32px; border: 0; border-radius: 0; font-size: 13px; padding: 0 .8em; }
+.seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+.route-msg { min-height: 3em; padding: .65em .85em; border-radius: 10px; background: var(--violet-soft); }
+.route-msg.ok { background: var(--good-bg); color: var(--good); }
+.route-msg.no { background: var(--warn-bg); color: var(--warn); }
+.route-note { margin: 0; color: var(--muted); font-size: .92em; }
+.formula-line { font-family: ui-monospace, Menlo, monospace; font-size: .92em; }
+
+.personas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+.persona { padding: clamp(14px, 1.8vw, 24px); border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.persona h3 { margin-bottom: .5em; }
+.persona p { margin: .3em 0 0; font-size: .86em; color: var(--muted); }
+.persona p b { color: var(--ink); }
+.plan-row { display: flex; flex-wrap: wrap; gap: .5em; margin-top: 1em; padding: 0; list-style: none; }
+.plan-row li { margin: 0; padding: .5em .9em; border-radius: 10px; background: var(--violet); color: #fff; font-weight: 700; font-size: .85em; }
+.plan-row li::marker { content: none; }
+
+.checklist { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; margin: 0; padding: 0; list-style: none; }
+.checklist li { margin: 0; }
+.checklist label { display: flex; align-items: flex-start; gap: .7em; padding: .65em .85em; border-radius: 12px; background: #fff; border: 1px solid var(--line); cursor: pointer; font-size: .86em; }
+.checklist input { flex: none; width: 1.25em; height: 1.25em; margin: .1em 0 0; accent-color: var(--violet); cursor: pointer; }
+.checklist label:has(input:checked) { border-color: var(--violet); background: var(--violet-soft); }
+.check-count { display: flex; flex-wrap: wrap; align-items: center; gap: .6em 1.2em; margin-top: 1em; }
+.check-count b { padding: .35em .8em; border-radius: 99px; background: var(--violet); color: #fff; font-variant-numeric: tabular-nums; }
+.check-count span { color: var(--muted); font-size: .85em; }
+
+.final .question { max-width: 24ch; font-size: clamp(30px, 4.4vw, 66px); }
+.final .principle { max-width: 46ch; margin-top: 1.2em; padding: .9em 1.2em; border-radius: 14px; background: rgba(255, 255, 255, .14); color: #fff; font-weight: 700; }
+.final .next { margin-top: 1.2em; color: #e3ccff; font-size: .85em; }
+
+@media (max-width: 850px) {
+  .motives { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .games, .keys { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .route-demo, .needs, .personas { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .pairs.three { table-layout: fixed; font-size: .74em; }
+  .pairs.three th { padding: .5em; font-size: .66em; letter-spacing: 0; }
+  .pairs.three td { padding: .45em .5em; overflow-wrap: anywhere; }
+  .job { grid-template-columns: 1fr; }
+  .checklist { grid-template-columns: 1fr; }
+  .xp { min-height: 40vh; }
+}
+</style></head><body><header class="brand"><a href="index.html" title="К шпаргалке" aria-label="Университет ИТМО — вернуться к шпаргалке"><img src="assets/itmo-white.png" alt="" width="1040" height="410"></a></header><span class="slide-number" id="slide-number" aria-live="polite">1/1</span><main class="deck" id="deck">
+
+<!-- 01 -->
+<section class="slide cover">
+  <div class="eyebrow">Встреча 3</div>
+  <h1>А где здесь <span class="highlight">фан?</span></h1>
+  <p class="lead">Почему человек захочет играть в вашу игру?</p>
+  <ul class="stages">
+    <li>1. От алгоритма к игре</li>
+    <li>2. От идеи к прототипу</li>
+    <li class="now">3. А где здесь фан?</li>
+  </ul>
+  <p class="mini">← → — слайды · F / А — полный экран · Home / End — начало / конец</p>
+</section>
+
+<!-- 02 Жанры и эмоции -->
+<section class="slide">
+  <div class="eyebrow">Жанры и эмоции</div>
+  <h2>Фан ≠ веселье</h2>
+  <p class="lead">Люди играют ради разных эмоций. Жанры — способ разложить игры по эмоциям, которые игрок хочет пережить.</p>
+  <div class="games genres">
+    <div class="game" style="--img:url(assets/fun/outlast.webp)"><div><b>Хоррор</b><span>страх</span><small>Outlast</small></div></div>
+    <div class="game" style="--img:url(assets/gameplay/portal-2.webp)"><div><b>Головоломка</b><span>озарение</span><small>Portal 2</small></div></div>
+    <div class="game" style="--img:url(assets/gameplay/assetto-corsa.webp)"><div><b>Гонки</b><span>скорость и адреналин</span><small>Assetto Corsa</small></div></div>
+    <div class="game" style="--img:url(assets/fun/stardew-valley.webp)"><div><b>Уютная ферма</b><span>спокойствие</span><small>Stardew Valley</small></div></div>
+    <div class="game" style="--img:url(assets/fun/witcher-3.webp)"><div><b>RPG</b><span>приключение и погружение</span><small>The Witcher 3</small></div></div>
+    <div class="game" style="--img:url(assets/gameplay/civilization-vi.webp)"><div><b>Стратегия</b><span>контроль и планирование</span><small>Civilization VI</small></div></div>
+    <div class="game" style="--img:url(assets/fun/celeste.webp)"><div><b>Хардкорный платформер</b><span>преодоление</span><small>Celeste</small></div></div>
+    <div class="game fun-only" style="--img:url(assets/fun/overcooked-2.webp)"><div><b>Пати-игра</b><span>веселье вместе</span><small>Overcooked! 2</small></div></div>
+  </div>
+  <p class="mini" style="margin-top:.8em">Веселье — лишь одна из эмоций, ради которых играют.</p>
+</section>
+
+<!-- 03 -->
+<section class="slide">
+  <div class="eyebrow">Зачем люди играют</div>
+  <p class="statement">Игры дают опыт, который трудно, дорого, опасно или невозможно получить в обычной жизни.</p>
+  <div class="motives" style="margin-top:1.2em">
+    <div class="motive"><i aria-hidden="true">🕊</i>Свобода</div>
+    <div class="motive"><i aria-hidden="true">🧭</i>Приключение</div>
+    <div class="motive"><i aria-hidden="true">🎯</i>Мастерство</div>
+    <div class="motive"><i aria-hidden="true">🧱</i>Созидание</div>
+    <div class="motive"><i aria-hidden="true">🔭</i>Исследование</div>
+    <div class="motive"><i aria-hidden="true">☕</i>Отдых</div>
+  </div>
+</section>
+
+<!-- 04 -->
+<section class="slide" data-step-reveal="Показать вывод">
+  <div class="eyebrow">Игра или вторая работа?</div>
+  <h2 class="job-title">В какую из этих игр вы бы сыграли вечером?</h2>
+  <div class="job">
+    <figure><svg viewBox="0 0 340 200" aria-hidden="true">
+  <rect width="340" height="200" fill="#eef1f6"/>
+  <text x="14" y="20" font-size="11" font-weight="800" fill="#211533">Склад «Быстрая доставка»</text>
+  <rect x="12" y="30" width="208" height="150" rx="8" fill="#ffffff" stroke="#d9d4c8"/>
+  <g stroke="#8aa7e8" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"><path d="M70 92 L150 58 L190 118 L120 140 Z"/><path d="M70 92 L190 118"/></g>
+  <circle cx="70" cy="92" r="6" fill="#3d6fd8"/><circle cx="150" cy="58" r="6" fill="#3d6fd8"/><circle cx="190" cy="118" r="6" fill="#3d6fd8"/><circle cx="120" cy="140" r="6" fill="#3d6fd8"/>
+  <text x="232" y="44" font-size="9" font-weight="800" fill="#514262">ГРУЗЫ</text>
+  <g transform="translate(232 52)"><rect width="100" height="20" rx="4" fill="#ffffff" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Заказ 1042</text><text x="56" y="14" font-size="8" fill="#514262">Курьер 3</text></g><g transform="translate(232 78)"><rect width="100" height="20" rx="4" fill="#ffffff" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Заказ 1043</text><text x="56" y="14" font-size="8" fill="#514262">Фургон 1</text></g><g transform="translate(232 104)"><rect width="100" height="20" rx="4" fill="#ffffff" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Заказ 1044</text><text x="56" y="14" font-size="8" fill="#514262">Курьер 5</text></g>
+  <g transform="translate(290 150)"><rect width="34" height="28" rx="4" fill="#cfd8ea"/><rect x="5" y="5" width="24" height="3" fill="#8aa7e8"/><rect x="5" y="12" width="18" height="3" fill="#8aa7e8"/><rect x="5" y="19" width="21" height="3" fill="#8aa7e8"/></g>
+</svg><figcaption><b>Диспетчер доставки</b><span>Иллюстрация, не реальная игра</span></figcaption></figure>
+    <figure><svg viewBox="0 0 340 200" aria-hidden="true">
+  <rect width="340" height="200" fill="#e9e6d8"/>
+  <text x="14" y="20" font-size="11" font-weight="800" fill="#211533">Убежище «Северное»</text>
+  <rect x="12" y="30" width="208" height="150" rx="8" fill="#f6f2e4" stroke="#d9d4c8"/>
+  <g stroke="#b6762a" stroke-width="5" stroke-linecap="round" fill="none" opacity=".8"><path d="M70 92 L150 58 L190 118 L120 140 Z"/><path d="M70 92 L190 118"/></g>
+  <g fill="#cb344f" opacity=".28"><circle cx="150" cy="105" r="26"/><circle cx="95" cy="70" r="16"/></g><circle cx="70" cy="92" r="6" fill="#7a8a3a"/><circle cx="150" cy="58" r="6" fill="#7a8a3a"/><circle cx="190" cy="118" r="6" fill="#7a8a3a"/><circle cx="120" cy="140" r="6" fill="#7a8a3a"/><path d="M205 28 l-12 22 l10 8 l-14 24" fill="none" stroke="#fff" stroke-width="1.5" opacity=".8"/>
+  <text x="232" y="44" font-size="9" font-weight="800" fill="#514262">ГРУЗЫ</text>
+  <g transform="translate(232 52)"><rect width="100" height="20" rx="4" fill="#f6f2e4" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Медикаменты</text><text x="56" y="14" font-size="8" fill="#514262">Отряд 2</text></g><g transform="translate(232 78)"><rect width="100" height="20" rx="4" fill="#f6f2e4" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Вода</text><text x="56" y="14" font-size="8" fill="#514262">Грузовик</text></g><g transform="translate(232 104)"><rect width="100" height="20" rx="4" fill="#f6f2e4" stroke="#d9d4c8"/><text x="6" y="14" font-size="8.5" font-weight="700" fill="#211533">Топливо</text><text x="56" y="14" font-size="8" fill="#514262">Отряд 4</text></g>
+  <g transform="translate(286 150)"><rect width="40" height="30" rx="4" fill="#5b5b4a"/><circle cx="12" cy="15" r="7" fill="#2f2f25"/><rect x="24" y="8" width="10" height="3" fill="#d8c27a"/><rect x="24" y="15" width="10" height="3" fill="#d8c27a"/><line x1="34" y1="0" x2="44" y2="-16" stroke="#5b5b4a" stroke-width="3"/></g>
+</svg><figcaption><b>Снабжение убежища после апокалипсиса</b><span>Иллюстрация, не реальная игра</span></figcaption></figure>
+  </div>
+  <p class="same">Механика одна и та же: <b>распределить грузы · выбрать транспорт · составить маршруты</b></p>
+  <div class="job-reveal"><p class="reveal-question">Почему? Ответ — по стрелке →</p><p class="reveal-answer thesis">Не предлагайте игроку вторую работу. Предложите опыт, ради которого он захочет потратить свободное время.</p></div>
+</section>
+
+<!-- 05 -->
+<section class="slide">
+  <div class="eyebrow">Опыт игрока</div>
+  <h2>Какой опыт должен пережить игрок?</h2>
+  <div class="games">
+    <div class="game" style="--img:url(assets/fun/frostpunk.webp)"><div><b>Frostpunk</b><span>ответственность и напряжение</span></div></div>
+    <div class="game" style="--img:url(assets/fun/dark-souls.webp)"><div><b>Dark Souls</b><span>преодоление</span></div></div>
+    <div class="game" style="--img:url(assets/fun/minecraft.webp)"><div><b>Minecraft</b><span>созидание</span></div></div>
+    <div class="game" style="--img:url(assets/cases/subnautica.webp)"><div><b>Subnautica</b><span>исследование и страх</span></div></div>
+    <div class="game" style="--img:url(assets/fun/euro-truck-simulator-2.webp)"><div><b>Euro Truck Simulator 2</b><span>спокойствие и контроль</span></div></div>
+    <div class="game" style="--img:url(assets/gameplay/factorio.webp)"><div><b>Factorio</b><span>совершенствование систем</span></div></div>
+    <div class="game" style="--img:url(assets/cases/gta-1997.webp)"><div><b>GTA</b><span>свобода</span></div></div>
+    <div class="game" style="--img:url(assets/fun/powerwash-simulator.webp)"><div><b>PowerWash Simulator</b><span>видимый результат</span></div></div>
+  </div>
+  <p class="mini" style="margin-top:.8em">Это иллюстрации, а не единственные мотивы игроков.</p>
+</section>
+
+<!-- 06 -->
+<section class="slide">
+  <div class="eyebrow">Действие и мотивация</div>
+  <h2>Одна задача — разные причины её решать</h2>
+  <table class="pairs three">
+    <thead><tr><th>Алгоритмическая задача</th><th>Бытовой контекст</th><th>Игровой контекст</th></tr></thead>
+    <tbody>
+      <tr><td>Оптимизация маршрута</td><td>Доставка заказов</td><td>Эвакуация выживших</td></tr>
+      <tr><td>Распределение ресурсов</td><td>Управление складом</td><td>Космическая колония</td></tr>
+      <tr><td>Планирование расписания</td><td>Работа диспетчером</td><td>Оборона крепости</td></tr>
+      <tr><td>Поиск кратчайшего пути</td><td>Навигатор</td><td>Побег из лабиринта</td></tr>
+      <tr><td>Оптимизация производства</td><td>Работа технологом</td><td>Инопланетная фабрика</td></tr>
+      <tr><td>Управление потоками</td><td>Организация движения</td><td>Эвакуация перед катастрофой</td></tr>
+    </tbody>
+  </table>
+  <p class="thesis">Алгоритм определяет, как решается задача. Геймдизайн — почему игрок хочет её решать.</p>
+</section>
+
+<!-- 07 -->
+<section class="slide">
+  <div class="xp">
+    <div>
+      <div class="eyebrow">Награда не заменяет фан</div>
+      <p>Скучная задача <span class="plus">+ 100 XP</span><br>= скучная задача <span class="plus">+ 100 XP</span></p>
+      <small>Уберите очки и прокачку — останется ли причина играть?</small>
+    </div>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide">
+  <div class="eyebrow">Сеттинг — не просто декорация</div>
+  <h2>Что меняет сеттинг, а что — правила?</h2>
+  <div class="route-demo" id="route-demo">
+    <div class="route-map">
+      <svg viewBox="0 0 600 310" role="group" aria-label="Две дороги от старта к цели">
+        <ellipse class="danger" cx="300" cy="100" rx="120" ry="50"/>
+        <path class="road" data-road="A" tabindex="0" role="button" d="M110 160 C 200 90, 400 90, 490 160"/>
+        <path class="lane" d="M110 160 C 200 90, 400 90, 490 160"/>
+        <path class="road" data-road="B" tabindex="0" role="button" d="M110 160 C 180 280, 420 280, 490 160"/>
+        <path class="lane" d="M110 160 C 180 280, 420 280, 490 160"/>
+        <circle class="pin" cx="110" cy="160" r="16"/><circle class="pin" cx="490" cy="160" r="16"/>
+        <text x="88" y="165" text-anchor="end" data-label="start"></text><text x="512" y="165" data-label="goal"></text>
+        <text x="300" y="72" text-anchor="middle" data-label="A"></text>
+        <text x="300" y="296" text-anchor="middle" data-label="B"></text>
+      </svg>
+    </div>
+    <div class="route-panel">
+      <div class="card toggle-row"><span>Сеттинг</span><span class="seg" role="group" aria-label="Сеттинг"><button type="button" data-ctx="city">Город</button><button type="button" data-ctx="zombie">Апокалипсис</button></span></div>
+      <div class="card toggle-row"><span>Правила</span><span class="seg" role="group" aria-label="Правила"><button type="button" data-model="cost">Только топливо</button><button type="button" data-model="risk">Топливо + риск</button></span></div>
+      <div class="route-msg" role="status" aria-live="polite"></div>
+      <p class="route-note"></p>
+    </div>
+  </div>
+</section>
+
+<!-- 09 -->
+<section class="slide">
+  <div class="eyebrow">У каждого свой фан</div>
+  <h2>Для кого вы делаете игру?</h2>
+  <div class="personas">
+    <div class="persona"><h3>Любитель спокойных симуляторов</h3><p><b>Нравится:</b> размеренный ритм, порядок, видимый результат.</p><p><b>Оттолкнёт:</b> жёсткий таймер и наказание за ошибку.</p></div>
+    <div class="persona"><h3>Любитель сложных задач</h3><p><b>Нравится:</b> преодоление, оптимизация, рекорды.</p><p><b>Оттолкнёт:</b> задача, решённая с первой попытки.</p></div>
+    <div class="persona"><h3>Любитель приключений</h3><p><b>Нравится:</b> история, исследование, неожиданности.</p><p><b>Оттолкнёт:</b> таблицы без мира вокруг.</p></div>
+  </div>
+  <ul class="plan-row"><li>Аудитория</li><li>Желаемый опыт</li><li>Проверяемая гипотеза</li></ul>
+</section>
+
+<!-- 10 -->
+<section class="slide final">
+  <div class="eyebrow" style="color:#e3ccff">Финал</div>
+  <h2 class="question">А вы сами стали бы играть в свою игру после тяжёлого дня?</h2>
+  <p class="lead">Не ради оценки. Не ради обучения. Просто потому, что хочется.</p>
+  <p class="principle">Не превращайте учебную задачу в игру. Создайте игру, в которой решение учебной задачи — естественный путь к цели игрока.</p>
+</section>
+
+</main><nav class="controls" aria-label="Управление слайдами"><button id="prev" aria-label="Предыдущий слайд">←</button><button id="next" aria-label="Следующий слайд">→</button></nav><script>
+/* ---------- Демо: сеттинг против правил ---------- */
+(function () {
+  const root = document.getElementById('route-demo');
+  const map = root.querySelector('.route-map');
+  const msg = root.querySelector('.route-msg');
+  const note = root.querySelector('.route-note');
+  // Одинаковые числа в обоих сеттингах. Риск — вероятность потерять груз ценностью 10.
+  const ROADS = { A: { fuel: 4, risk: 0.3 }, B: { fuel: 6, risk: 0 } };
+  const CARGO = 10;
+  const NAMES = {
+    city: { start: 'Склад', goal: 'Клиент', A: 'Через центр', B: 'По кольцевой' },
+    zombie: { start: 'Убежище', goal: 'Госпиталь', A: 'Через заражённый квартал', B: 'Вдоль реки' },
+  };
+  const state = { ctx: 'city', model: 'cost', picked: null };
+  const score = r => ROADS[r].fuel + (state.model === 'risk' ? ROADS[r].risk * CARGO : 0);
+  const best = () => (score('A') <= score('B') ? 'A' : 'B');
+  const label = r => {
+    const n = NAMES[state.ctx][r];
+    return state.model === 'risk' && ROADS[r].risk ? `${n}: ${ROADS[r].fuel} л, риск ${ROADS[r].risk * 100}%` : `${n}: ${ROADS[r].fuel} л`;
+  };
+  function render() {
+    map.classList.toggle('zombie', state.ctx === 'zombie');
+    map.classList.toggle('risk', state.model === 'risk');
+    map.querySelectorAll('[data-label]').forEach(t => {
+      const k = t.dataset.label;
+      t.textContent = k === 'A' || k === 'B' ? label(k) : NAMES[state.ctx][k];
+    });
+    map.querySelectorAll('.road').forEach(r => {
+      r.classList.toggle('picked', r.dataset.road === state.picked);
+      r.setAttribute('aria-label', label(r.dataset.road));
+    });
+    root.querySelectorAll('[data-ctx]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.ctx === state.ctx)));
+    root.querySelectorAll('[data-model]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.model === state.model)));
+    if (!state.picked) { msg.className = 'route-msg'; msg.textContent = 'Выберите дорогу на карте.'; }
+    else {
+      const r = state.picked, ok = r === best();
+      const formula = state.model === 'risk'
+        ? `топливо + риск × груз = ${ROADS[r].fuel} + ${ROADS[r].risk} × ${CARGO} = ${score(r)}`
+        : `топливо = ${score(r)}`;
+      msg.className = 'route-msg ' + (ok ? 'ok' : 'no');
+      msg.innerHTML = `${ok ? 'Лучший выбор в этих правилах.' : 'В этих правилах есть вариант лучше.'}<br><span class="formula-line">${formula}</span>`;
+    }
+    note.textContent = state.model === 'cost'
+      ? 'Смените сеттинг: числа и ответ не изменятся — это та же задача о кратчайшем пути.'
+      : 'Риск изменил модель задачи: теперь минимизируется не только топливо. Это уже не чистый кратчайший путь.';
+  }
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (b?.dataset.ctx) { state.ctx = b.dataset.ctx; render(); }
+    if (b?.dataset.model) { state.model = b.dataset.model; render(); }
+    const road = e.target.closest('.road');
+    if (road) { state.picked = road.dataset.road; render(); }
+  });
+  root.querySelectorAll('.road').forEach(r => r.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); state.picked = r.dataset.road; render(); }
+  }));
+  render();
+})();
+
+/* ---------- Навигация по слайдам (как в первой лекции) ---------- */
+const slides = [...document.querySelectorAll('.slide')];
+const deck = document.getElementById('deck');
+const slideNumber = document.getElementById('slide-number');
+const nextButton = document.getElementById('next');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let i = -1;
+let transition;
+// Внутри окошка шпаргалки логотип не уводит на шпаргалку повторно.
+if (window.self !== window.top) document.querySelector('.brand a')?.removeAttribute('href');
+
+function fitSlide() {
+  const slide = slides[i];
+  slide.style.removeProperty('--slide-scale');
+  const { paddingTop, paddingBottom } = getComputedStyle(deck);
+  const available = deck.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+  slide.style.setProperty('--slide-scale', Math.min(1, available / slide.offsetHeight));
+}
+
+function show(n) {
+  const next = Math.max(0, Math.min(slides.length - 1, n));
+  if (next === i) return;
+  transition?.cancel();
+  const previous = i;
+  i = next;
+  slides.forEach((slide, index) => slide.classList.toggle('active', index === i));
+  fitSlide();
+  slideNumber.textContent = `${i + 1}/${slides.length}`;
+  slideNumber.setAttribute('aria-label', `Слайд ${i + 1} из ${slides.length}`);
+  slides[i].classList.remove('step-revealed');
+  nextButton.setAttribute('aria-label', slides[i].dataset.stepReveal || 'Следующий слайд');
+  history.replaceState(null, '', `#${i + 1}`);
+  if (previous < 0 || reduceMotion.matches) return;
+  const offset = i > previous ? 26 : -26;
+  transition = slides[i].animate([
+    { opacity: 0, transform: `translateX(${offset}px) scale(.99)` },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 340, easing: 'cubic-bezier(.2,.75,.25,1)' });
+}
+
+function advance(repeat = false) {
+  const slide = slides[i];
+  if (slide.dataset.stepReveal && !slide.classList.contains('step-revealed')) {
+    if (repeat) return;
+    slide.classList.add('step-revealed');
+    nextButton.setAttribute('aria-label', 'Следующий слайд');
+    return;
+  }
+  show(i + 1);
+}
+
+document.getElementById('prev').onclick = () => show(i - 1);
+nextButton.onclick = () => advance();
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  // Не перехватываем клавиши, когда фокус в интерактивных элементах демо и форм.
+  const interactive = event.target.closest?.('button, a, input, select, textarea, summary, [role="button"]');
+  switch (event.code) {
+    case 'Space':
+      if (interactive) return;
+    case 'ArrowRight':
+    case 'PageDown':
+      event.preventDefault();
+      advance(event.repeat);
+      break;
+    case 'ArrowLeft':
+    case 'PageUp':
+      event.preventDefault();
+      show(i - 1);
+      break;
+    case 'Home':
+      event.preventDefault();
+      show(0);
+      break;
+    case 'End':
+      event.preventDefault();
+      show(slides.length - 1);
+      break;
+    case 'KeyF':
+      if (event.repeat || interactive?.matches('input, textarea')) return;
+      event.preventDefault();
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else document.documentElement.requestFullscreen?.();
+      break;
+  }
+});
+
+// Прямые ссылки на слайды: …/presentation-2.html#12 и ссылки внутри презентации.
+addEventListener('hashchange', () => { const n = Number(location.hash.slice(1)); if (n) show(n - 1); });
+show(Number(location.hash.slice(1)) - 1 || 0);
+new ResizeObserver(fitSlide).observe(deck);
+</script></body></html>

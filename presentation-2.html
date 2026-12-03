@@ -1,0 +1,1077 @@
+<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>От идеи к прототипу</title><style>
+:root {
+  --violet: #6008c4;
+  --violet-soft: #eee2fb;
+  --ink: #211533;
+  --muted: #514262;
+  --paper: #f7f3fc;
+  --line: #dfd3ed;
+  --good: #12623e;
+  --good-bg: #e9f8ee;
+  --warn: #765200;
+  --warn-bg: #fff7d9;
+  --bad: #9f253a;
+  --bad-bg: #fff0f2;
+  --gutter: clamp(20px, 7vw, 112px);
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body {
+  overflow-x: clip;
+  margin: 0;
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: clamp(16px, 1.55vw, 22px)/1.45 "Geist", "Inter", "Segoe UI", sans-serif;
+}
+.brand { position: absolute; top: clamp(16px, 3.5vh, 38px); left: var(--gutter); }
+.brand a { display: block; border-radius: 6px; }
+.brand a:focus-visible { outline: 3px solid currentColor; outline-offset: 6px; }
+.brand img { display: block; width: clamp(78px, 8vw, 118px); height: auto; filter: brightness(0); }
+.deck {
+  width: min(100%, 1600px);
+  height: 100dvh;
+  overflow: clip;
+  margin-inline: auto;
+  padding: clamp(59px, 9vh, 86px) var(--gutter) max(64px, calc(env(safe-area-inset-bottom) + 48px));
+  display: flex;
+  align-items: center;
+}
+.slide { display: none; flex: none; width: 100%; scale: var(--slide-scale, 1); }
+.slide.active { display: block; }
+h1, h2, h3 { text-wrap: balance; }
+h1, h2 { margin: 0 0 .34em; font-weight: 800; line-height: 1.02; letter-spacing: -.05em; }
+h1 { font-size: clamp(52px, 8.5vw, 142px); }
+h2 { font-size: clamp(34px, 5.1vw, 78px); max-width: 22ch; }
+h3 { margin: 0 0 .35em; font-size: 1.08em; line-height: 1.2; }
+p { margin: .5em 0 1em; }
+.slide > :last-child, .card > :last-child { margin-bottom: 0; }
+.eyebrow { margin-bottom: 1.1em; color: var(--violet); font-size: max(12px, .66em); font-weight: 750; letter-spacing: .12em; text-transform: uppercase; }
+.lead { max-width: 60ch; font-size: 1.13em; color: var(--muted); }
+.highlight, .note, li::marker { color: var(--violet); }
+.note { font-weight: 650; }
+.mini { font-size: .78em; color: var(--muted); }
+.grid { display: grid; gap: clamp(10px, 1.4vw, 22px); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.grid.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.grid.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.card { background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: clamp(14px, 1.9vw, 28px); }
+.card p, .card li { font-size: .88em; color: var(--muted); }
+.card p { margin: .3em 0 0; }
+.tag { display: inline-block; margin-bottom: .6em; padding: .3em .7em; border-radius: 5px; background: var(--violet-soft); color: var(--violet); font-size: .72em; font-weight: 750; }
+ul, ol { padding-left: 1.3em; }
+li { margin: .4em 0; }
+ol li::marker { font-weight: 800; }
+a { color: var(--violet); text-underline-offset: .18em; }
+a:focus-visible { outline: 3px solid var(--violet); outline-offset: 3px; border-radius: 4px; }
+code, kbd { font-family: ui-monospace, "SF Mono", Menlo, monospace; font-size: .88em; }
+body:has(.cover.active) { background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); color: #fff; }
+body:has(.cover.active) .brand img { filter: none; }
+.cover { position: relative; isolation: isolate; }
+.cover .highlight { color: #e3ccff; }
+.cover .eyebrow, .cover .lead, .cover .mini { color: #f5eaff; }
+.cover .lead { max-width: 48ch; }
+.cover::after {
+  content: ""; position: absolute; z-index: -1; right: 0; top: 50%; width: 38%; aspect-ratio: 1;
+  transform: translateY(-50%);
+  background: repeating-linear-gradient(135deg, #f1cfff 0 13%, transparent 13% 25%);
+  clip-path: polygon(0 100%, 100% 0, 100% 100%); opacity: .22;
+}
+.slide-number { position: absolute; top: clamp(16px, 3.5vh, 38px); right: var(--gutter); color: var(--violet); font-size: clamp(16px, 1.5vw, 22px); font-weight: 750; font-variant-numeric: tabular-nums; }
+body:has(.cover.active) .slide-number, body:has(.final.active) .slide-number { color: #e3ccff; }
+.controls { position: fixed; z-index: 1; right: var(--gutter); bottom: max(14px, env(safe-area-inset-bottom)); display: flex; gap: 8px; }
+button {
+  min-width: 42px; min-height: 42px; background: #fff; color: var(--violet);
+  border: 1px solid var(--line); border-radius: 9px;
+  font-family: inherit; font-weight: 700; font-size: 18px; cursor: pointer;
+}
+button:hover { background: var(--violet-soft); }
+button:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+button:disabled { opacity: .45; cursor: not-allowed; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.slide.measuring { position: absolute; visibility: hidden; pointer-events: none; }
+
+/* Титул: три встречи */
+.stages { display: flex; flex-wrap: wrap; gap: .5em; margin-top: 1.6em; padding: 0; list-style: none; font-size: .8em; }
+.stages li { margin: 0; padding: .45em .9em; border: 1px solid rgba(255,255,255,.35); border-radius: 99px; color: #f5eaff; }
+.stages li.now { background: #fff; color: var(--violet); font-weight: 750; border-color: #fff; }
+.stages li::marker { content: none; }
+
+/* Слайд 2: эскиз против готовой игры (схемы, не скриншоты) */
+.sketch { display: grid; gap: 10px; padding: 14px; border-radius: 12px; aspect-ratio: 16 / 9; }
+.sketch.grey { background: #e9e6ee; border: 2px dashed #b9b1c6; }
+.sketch.grey i { background: #c9c2d4; border-radius: 3px; }
+.sketch.final { background: linear-gradient(180deg, #8fd3ff 0 55%, #6bbf59 55%); border: 2px solid #3f8a35; }
+.sketch.final i { border-radius: 6px; }
+.sketch { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(4, 1fr); }
+.sketch .hero { grid-area: 3 / 2 / 4 / 3; }
+.sketch .plat1 { grid-area: 4 / 1 / 5 / 4; }
+.sketch .plat2 { grid-area: 3 / 4 / 4 / 7; }
+.sketch .goal { grid-area: 2 / 6 / 3 / 7; }
+.sketch.final .hero { background: #ff6b3d; border-radius: 50% 50% 8px 8px; }
+.sketch.final .plat1, .sketch.final .plat2 { background: #8b5a2b; box-shadow: inset 0 6px #5fae4e; }
+.sketch.final .goal { background: #ffd23f; border-radius: 50%; box-shadow: 0 0 0 6px rgba(255,210,63,.35); }
+.sketch-caption { margin-top: .5em; font-size: .8em; color: var(--muted); }
+.big-def { max-width: 26ch; font-size: clamp(26px, 3.2vw, 50px); font-weight: 800; line-height: 1.1; letter-spacing: -.03em; }
+
+/* Слайд 4: один аспект за раз, главное — фан */
+.aspects { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.6fr); gap: clamp(8px, 1.2vw, 18px); align-items: stretch; }
+.aspect { opacity: .72; }
+.aspect h3 { margin-bottom: .1em; }
+.fun-main { opacity: 1; display: grid; align-content: center; gap: .2em; background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 18px 40px -24px rgba(64, 8, 140, .8); }
+.fun-main h3 { font-size: 1.5em; }
+.fun-main p { color: #f1e6ff; font-size: .95em; }
+.fid-main { background: var(--violet); border-color: var(--violet); color: #fff; box-shadow: 0 18px 40px -24px rgba(64, 8, 140, .8); }
+.fid-main .tag { background: rgba(255, 255, 255, .18); color: #fff; }
+.fid-main p { color: #f1e6ff; }
+.fid-main .fun-badge { display: inline-block; margin: 0 .5em .6em 0; }
+.fun-badge { justify-self: start; padding: .25em .65em; border-radius: 99px; background: #fff; color: var(--violet); font-size: .66em; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+@media (max-width: 850px) {
+  .aspects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .fun-main { grid-column: 1 / -1; }
+}
+
+/* Потоки */
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: .45em; margin: .4em 0; padding: 0; list-style: none; }
+.flow li { margin: 0; padding: .5em .85em; border-radius: 10px; background: #fff; border: 1px solid var(--line); font-weight: 650; }
+.flow li + li::before { content: "→"; margin: 0 .5em 0 -.1em; color: var(--muted); font-weight: 400; }
+.flow li.bad { background: var(--bad-bg); border-color: #f2c2cb; color: var(--bad); }
+.flow li.good { background: var(--good-bg); border-color: #b5e0c5; color: var(--good); }
+.flow li.loop { background: var(--violet-soft); border-color: #d2bdf0; color: var(--violet); }
+.flow-label { margin: 1em 0 .2em; font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.punch { margin-top: 1.2em; padding: .7em 1em; border-left: 4px solid var(--violet); border-radius: 0 12px 12px 0; background: #fff; font-weight: 700; }
+
+/* Четыре составляющие */
+.symbol { display: inline-grid; place-items: center; min-width: 2em; height: 2em; margin-bottom: .45em; padding-inline: .35em; border-radius: 8px; color: #234f9d; background: #e7efff; font-size: .83em; font-weight: 750; }
+.symbol svg { width: 1.3em; height: 1.3em; }
+.symbol.sound { color: #6622a1; background: #f0e5fc; }
+.symbol.mechanics { color: #13624b; background: #e6f5ed; }
+.symbol.fun { color: #815111; background: #fff1d9; }
+.chips { display: flex; flex-wrap: wrap; gap: .4em; margin-top: 1em; padding: 0; list-style: none; font-size: .78em; }
+.chips li { margin: 0; padding: .3em .7em; border-radius: 99px; background: #fff; border: 1px solid var(--line); }
+.chips li::marker { content: none; }
+
+/* Таблицы-сравнения */
+.pairs { width: 100%; border-collapse: separate; border-spacing: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 14px; background: #fff; font-size: .9em; }
+.pairs th { padding: .65em 1em; background: var(--violet-soft); color: var(--violet); font-size: .78em; letter-spacing: .08em; text-align: left; text-transform: uppercase; }
+.pairs td { padding: .6em 1em; border-top: 1px solid var(--line); vertical-align: top; }
+.pairs td:first-child { font-weight: 700; width: 34%; }
+.pairs.wide td:first-child { width: 44%; font-weight: 600; }
+
+/* Формула гипотезы */
+.formula { font-size: clamp(24px, 3vw, 46px); font-weight: 800; letter-spacing: -.03em; line-height: 1.2; }
+.formula b { display: inline-block; min-width: 1.3em; padding: 0 .2em; border-radius: 8px; background: var(--violet); color: #fff; text-align: center; }
+.example { margin-top: 1em; padding: .8em 1.1em; border-radius: 12px; background: #fff; border: 1px dashed #c9b4e6; font-size: .86em; color: var(--muted); }
+.example strong { color: var(--ink); }
+
+/* Цикл */
+.cycle-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(16px, 3vw, 48px); align-items: center; }
+.cycle { width: 100%; max-width: 460px; height: auto; justify-self: center; }
+.cycle text { font: 700 15px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); }
+.cycle .node { fill: #fff; stroke: var(--violet); stroke-width: 2; }
+.cycle .arc { fill: none; stroke: #c9b4e6; stroke-width: 3; marker-end: url(#arrow); }
+
+/* Решения */
+.verdict { border-width: 2px; }
+.verdict.go { background: var(--good-bg); border-color: #23835a; }
+.verdict.fix { background: var(--warn-bg); border-color: #b98508; }
+.verdict.stop { background: var(--bad-bg); border-color: #cb344f; }
+.verdict.go h3 { color: var(--good); }
+.verdict.fix h3 { color: var(--warn); }
+.verdict.stop h3 { color: var(--bad); }
+
+/* Что объединяет эти игры */
+.titles { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.titles li { margin: 0; }
+.titles a { display: grid; align-content: end; min-height: 6.2em; padding: .7em .9em; border-radius: 14px; background: linear-gradient(180deg, rgba(20, 8, 40, .05) 20%, rgba(20, 8, 40, .88)), var(--img, none) center / cover, #2a1a40; border: 1px solid var(--line); color: #fff; font-weight: 800; letter-spacing: -.02em; text-decoration: none; }
+.titles a small { color: #e8dcf7; }
+.titles a:hover { border-color: var(--violet); }
+.titles small { color: var(--muted); font-size: .7em; font-weight: 600; letter-spacing: 0; }
+.reveal-answer { visibility: hidden; margin-top: 1em; font-size: 1.1em; }
+.step-revealed .reveal-answer { visibility: visible; }
+.reveal-question { margin-top: 1em; color: var(--violet); font-weight: 750; }
+.step-revealed .reveal-question { display: none; }
+
+/* Кейсы: большие кадры, минимум текста */
+.case-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em 1em; margin-bottom: .7em; }
+.case-head .eyebrow { flex-basis: 100%; margin-bottom: .3em; }
+.case-head h2 { max-width: none; margin: 0; }
+.case-meta { color: var(--muted); font-size: .85em; }
+.shots { display: grid; gap: clamp(8px, 1vw, 14px); margin-bottom: clamp(10px, 1.4vw, 18px); }
+.shots.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.shots.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.shot { min-width: 0; margin: 0; }
+.shot img { display: block; width: 100%; height: clamp(150px, 36vh, 360px); object-fit: cover; border-radius: 12px; background: #1f1530; }
+.shots.n3 .shot img { height: clamp(130px, 30vh, 300px); }
+.shot.proto img { outline: 4px solid #f2b04b; outline-offset: -4px; }
+.shot figcaption { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2em .6em; margin-top: .35em; }
+.shot figcaption b { padding: .15em .6em; border-radius: 6px; background: var(--violet); color: #fff; font-size: .72em; letter-spacing: .06em; text-transform: uppercase; }
+.shot.proto figcaption b { background: #b45309; }
+.shot figcaption .src { font-size: .62em; color: var(--muted); }
+.case-bottom { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: clamp(10px, 1.6vw, 24px); align-items: stretch; }
+.case blockquote { margin: 0; padding: clamp(12px, 1.4vw, 20px); border-left: 4px solid var(--violet); border-radius: 0 14px 14px 0; background: #fff; }
+.case blockquote .en { margin: 0; font-size: 1.05em; font-weight: 750; line-height: 1.25; }
+.case blockquote .ru { margin: .35em 0 0; color: var(--muted); font-size: .85em; }
+.case blockquote footer { margin-top: .45em; font-size: .68em; color: var(--muted); }
+.case-lesson { display: grid; align-content: center; gap: .45em; padding: clamp(12px, 1.4vw, 20px); border-radius: 14px; background: var(--violet); color: #fff; }
+.case-lesson p { margin: 0; }
+.case-lesson .change { color: #e8dcf7; font-size: .78em; }
+.case-lesson .change b { color: #fff; }
+.case-lesson .lesson-text { font-size: 1.02em; font-weight: 750; line-height: 1.25; }
+.sources { margin: .7em 0 0; font-size: .64em; color: var(--muted); }
+.sources a { margin-right: .9em; white-space: nowrap; }
+
+/* Матрица */
+.matrix-wrap { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; gap: 8px; max-width: 900px; }
+.axis-y { writing-mode: vertical-rl; transform: rotate(180deg); align-self: center; color: var(--muted); font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.axis-x { grid-column: 2; text-align: center; color: var(--muted); font-size: .78em; font-weight: 750; letter-spacing: .08em; text-transform: uppercase; }
+.matrix { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.matrix .card { min-height: 5.4em; }
+.matrix .target { background: var(--violet); border-color: var(--violet); color: #fff; }
+.matrix .target p { color: #f1e6ff; }
+
+/* Нужно / пока не нужно */
+.need li::marker { content: "✓  "; color: var(--good); }
+.skip li::marker { content: "—  "; color: var(--bad); }
+.need, .skip { margin: 0; }
+
+/* Сеттинг */
+.scene { border-radius: 14px; overflow: hidden; border: 1px solid var(--line); background: #fff; }
+.scene-top { display: flex; justify-content: space-between; padding: .5em .8em; font-size: .78em; font-weight: 700; color: #fff; }
+.scene.pvz .scene-top { background: #6a3fd6; }
+.scene.zombie .scene-top { background: #4b5a2e; }
+.scene svg { display: block; width: 100%; height: auto; }
+.scene-rules { margin: 0; padding: .5em .9em .7em; font-size: .78em; color: var(--muted); }
+
+/* Промпты */
+.prompt { margin: 0; padding: .9em 1.1em; border-radius: 12px; font: .86em/1.45 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre-wrap; }
+.prompt.bad { background: var(--bad-bg); border: 1px solid #f2c2cb; }
+.prompt.good { background: var(--good-bg); border: 1px solid #b5e0c5; }
+.files { margin: 0; padding: 1em 1.2em; border-radius: 14px; background: #1f1530; color: #efe6ff; font: .9em/1.6 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
+.files span { color: #a98bd6; }
+
+/* Демонстрация: кратчайший путь */
+.demo-slide h2 { max-width: none; font-size: clamp(30px, 3.8vw, 58px); }
+.demo { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: clamp(12px, 1.8vw, 26px); align-items: start; }
+.demo-board { position: relative; border-radius: 16px; border: 1px solid var(--line); background: #fff; overflow: hidden; }
+.demo-board svg { display: block; width: 100%; height: auto; touch-action: manipulation; }
+.demo-board .edge { stroke: #cdbfe0; stroke-width: 3; }
+.demo-board .edge.on { stroke: var(--violet); stroke-width: 6; }
+.demo-board .edge.opt { stroke: #23835a; stroke-width: 6; stroke-dasharray: 10 7; }
+.demo-board .w { font: 700 15px ui-monospace, Menlo, monospace; fill: var(--ink); paint-order: stroke; stroke: #fff; stroke-width: 5px; }
+.demo-board .n { cursor: pointer; outline: none; }
+.demo-board .n circle { fill: #fff; stroke: #9c87ba; stroke-width: 2.5; }
+.demo-board .n text { font: 800 17px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); pointer-events: none; }
+.demo-board .n .city { font-size: 12px; font-weight: 700; }
+.demo-board .n.reach circle { stroke: var(--violet); stroke-width: 3; }
+.demo-board .n.in circle, .demo-board.city .n.in circle { fill: var(--violet-soft); stroke: var(--violet); }
+.demo-board .n.cur circle, .demo-board.city .n.cur circle { fill: var(--violet); stroke: var(--violet); }
+.demo-board .n.cur text:not(.city) { fill: #fff; }
+.demo-board .n.start circle { stroke: #23835a; stroke-width: 3.5; }
+.demo-board .n.goal circle { stroke: #b98508; stroke-width: 3.5; }
+.demo-board .n:focus-visible circle { stroke: #ff7a00; stroke-width: 5; }
+.demo-board.city { background: #eef0e8; }
+.demo-board.city .edge { stroke: #b8b3a6; stroke-width: 9; stroke-linecap: round; }
+.demo-board.city .edge.on { stroke: var(--violet); stroke-width: 10; }
+.demo-board.city .edge.opt { stroke: #23835a; stroke-width: 8; stroke-dasharray: 12 8; stroke-linecap: butt; }
+.demo-board.city .lane { stroke: #fff; stroke-width: 1.5; stroke-dasharray: 6 6; pointer-events: none; }
+.demo-board.city .n circle { fill: #fff8e6; }
+.demo-board .blocks rect { fill: #dfe2d6; }
+.demo-panel { display: grid; gap: 10px; font-size: .82em; }
+.demo-panel .card { padding: 12px 14px; }
+.demo-stat { display: flex; justify-content: space-between; gap: 10px; }
+.demo-stat b { font-size: 1.3em; font-variant-numeric: tabular-nums; }
+.demo-msg { min-height: 2.8em; padding: .6em .8em; border-radius: 10px; background: var(--violet-soft); color: var(--ink); }
+.demo-msg.err { background: var(--bad-bg); color: var(--bad); }
+.demo-msg.ok { background: var(--good-bg); color: var(--good); }
+.demo-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo-actions button { min-height: 36px; padding: 0 .8em; font-size: 14px; }
+.demo-actions button.primary { background: var(--violet); color: #fff; border-color: var(--violet); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 9px; overflow: hidden; }
+.seg button { min-height: 32px; border: 0; border-radius: 0; font-size: 13px; padding: 0 .8em; }
+.seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
+.fuel { height: 10px; border-radius: 99px; background: #eee; overflow: hidden; }
+.fuel i { display: block; height: 100%; background: #23835a; transition: width .2s; }
+.fuel.low i { background: #cb344f; }
+.dijkstra { margin: 0; padding-left: 1.2em; font-size: .92em; }
+.dijkstra li { margin: .2em 0; }
+.demo-log summary { cursor: pointer; font-weight: 700; }
+.demo-log pre { max-height: 9em; overflow: auto; margin: .5em 0 0; font: 11px/1.4 ui-monospace, Menlo, monospace; white-space: pre-wrap; }
+.demo-question { margin-top: .7em; font-weight: 700; color: var(--violet); }
+
+/* Домашнее задание и финал */
+.hw { columns: 2; column-gap: 2em; margin: 0; font-size: .9em; }
+.hw li { break-inside: avoid; }
+.template { margin: 0; padding: .9em 1.1em; border-radius: 12px; background: #1f1530; color: #efe6ff; font: .72em/1.5 ui-monospace, "SF Mono", Menlo, monospace; white-space: pre; overflow-x: auto; }
+.final { position: relative; isolation: isolate; }
+body:has(.final.active) { background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); color: #fff; }
+body:has(.final.active) .brand img { filter: none; }
+.final h2 { max-width: 18ch; font-size: clamp(36px, 5.6vw, 86px); }
+.final .lead { color: #f5eaff; max-width: 46ch; }
+
+@media (max-width: 850px) {
+  .grid.three, .grid.four, .titles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .case-bottom, .cycle-layout, .demo { grid-template-columns: 1fr; }
+  .shot img, .shots.n3 .shot img { height: clamp(90px, 22vh, 200px); }
+  .hw { columns: 1; }
+}
+@media (max-width: 560px) {
+  .grid, .grid.three, .grid.four { grid-template-columns: 1fr; }
+  h1 { font-size: clamp(44px, 12vw, 68px); }
+  .cover::after { width: 52%; opacity: .12; }
+  .pairs { font-size: .8em; }
+  .pairs td, .pairs th { padding: .5em .6em; }
+}
+@media (max-height: 760px) {
+  .brand { top: 16px; }
+  .brand img { width: 86px; }
+  h2 { font-size: clamp(31px, 4.6vw, 59px); }
+  .eyebrow { margin-bottom: .6em; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .step-revealed .reveal-answer { animation: pop-in 300ms ease-out both; }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(8px); } }
+}
+</style></head><body><header class="brand"><a href="index.html" title="К шпаргалке" aria-label="Университет ИТМО — вернуться к шпаргалке"><img src="assets/itmo-white.png" alt="" width="1040" height="410"></a></header><span class="slide-number" id="slide-number" aria-live="polite">1/1</span><main class="deck" id="deck">
+
+<!-- 01 -->
+<section class="slide cover active">
+  <div class="eyebrow">Встреча 2</div>
+  <h1>От <span class="highlight">идеи</span><br>к прототипу</h1>
+  <p class="lead">Как проверять игровые гипотезы, не разрабатывая всю игру.</p>
+  <ul class="stages">
+    <li>1. От алгоритма к игре</li>
+    <li class="now">2. От идеи к прототипу</li>
+    <li>3. А где здесь фан?</li>
+  </ul>
+  <p class="mini">← → — слайды · F / А — полный экран · Home / End — начало / конец</p>
+</section>
+
+<!-- 02 -->
+<section class="slide">
+  <div class="eyebrow">Определение</div>
+  <h2>Что такое прототип?</h2>
+  <p class="big-def">Минимальная реализация, нужная для проверки <span class="highlight">конкретной гипотезы</span>.</p>
+  <div class="grid" style="margin-top:1em">
+    <figure style="margin:0">
+      <div class="sketch grey" aria-hidden="true"><i class="plat1"></i><i class="plat2"></i><i class="hero"></i><i class="goal"></i></div>
+      <figcaption class="sketch-caption"><strong>Greybox:</strong> серые блоки. Уже можно проверить прыжок и расстояния.</figcaption>
+    </figure>
+    <figure style="margin:0">
+      <div class="sketch final" aria-hidden="true"><i class="plat1"></i><i class="plat2"></i><i class="hero"></i><i class="goal"></i></div>
+      <figcaption class="sketch-caption"><strong>Готовая игра:</strong> та же сцена с графикой. Схема, а не кадр реальной игры.</figcaption>
+    </figure>
+  </div>
+  <p class="punch">Прототип — инструмент получения знаний, а не уменьшенная копия готовой игры.</p>
+</section>
+
+<!-- 03 -->
+<section class="slide">
+  <div class="eyebrow">Зачем</div>
+  <h2>Ошибка в прототипе стоит дешевле</h2>
+  <p class="flow-label">Без прототипа</p>
+  <ul class="flow"><li>Идея</li><li>Долгая разработка</li><li>Тест</li><li class="bad">Дорогая переделка</li></ul>
+  <p class="flow-label">С прототипом</p>
+  <ul class="flow"><li>Идея</li><li>Маленький прототип</li><li>Тест</li><li class="loop">Итерация ↺</li><li class="good">Разработка</li></ul>
+  <ul class="chips">
+    <li>Проверить жизнеспособность идеи</li><li>Найти интересное взаимодействие механик</li><li>Увидеть проблемы до производства контента</li><li>Сравнить реализации</li><li>Снизить стоимость ошибки</li>
+  </ul>
+  <p class="punch">Выбросить небольшой прототип обычно дешевле, чем переделывать готовую игру.</p>
+</section>
+
+<!-- 04 -->
+<section class="slide">
+  <div class="eyebrow">Что именно мы прототипируем</div>
+  <h2>Один прототип — <span class="highlight">один аспект</span></h2>
+  <p class="lead">Не проверяйте всё сразу. Возьмите одну составляющую игрового опыта — остальное пока может быть черновым.</p>
+  <div class="aspects">
+    <div class="card aspect">
+      <span class="symbol" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="1.5"/><path d="m3 17 5-4 3 3 5-6 5 5"/></svg></span>
+      <h3>Визуал</h3><p>Читаемость, атмосфера.</p>
+    </div>
+    <div class="card aspect"><span class="symbol sound" aria-hidden="true">♫</span><h3>Звук</h3><p>Обратная связь, эмоция.</p></div>
+    <div class="card aspect">
+      <span class="symbol mechanics" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6h10a4 4 0 0 1 4 3.5l1 6a2.5 2.5 0 0 1-4.2 2.2L15 15H9l-2.8 2.7A2.5 2.5 0 0 1 2 15.5l1-6A4 4 0 0 1 7 6Z"/><path d="M6 10.5h4m-2-2v4m8-2h.01m2.5 2h.01"/></svg></span>
+      <h3>Механики</h3><p>Правила, управление.</p>
+    </div>
+    <div class="card aspect fun-main">
+      <span class="fun-badge">Проверяем чаще всего</span>
+      <h3><span aria-hidden="true">✦</span> Фан</h3>
+      <p>Интересно ли играть? Хочется ли продолжить?</p>
+    </div>
+  </div>
+  <p class="punch">Визуал, звук и механики — средства. Главный вопрос прототипа обычно один: <span class="highlight">интересно ли играть?</span></p>
+  <p class="flow-label">Например, проверить только:</p>
+  <ul class="chips"><li>один прыжок</li><li>управление</li><li>экономику</li><li>интерфейс</li><li>алгоритм</li><li>сочетание двух механик</li></ul>
+</section>
+
+<!-- 05 -->
+<section class="slide">
+  <div class="eyebrow">Виды прототипов</div>
+  <h2>Что можно проверить</h2>
+  <div class="grid three">
+    <div class="card"><span class="tag">Бумажный</span><p>Правила, решения, баланс.</p></div>
+    <div class="card"><span class="tag">Визуальный</span><p>Художественное направление и читаемость.</p></div>
+    <div class="card"><span class="tag">Интерактивный</span><p>Управление и взаимодействие.</p></div>
+    <div class="card"><span class="tag">Механический</span><p>Работают ли игровые правила.</p></div>
+    <div class="card"><span class="tag">Технический</span><p>Реализуемость и производительность.</p></div>
+    <div class="card"><span class="tag">Системный</span><p>Как взаимодействуют несколько механик.</p></div>
+  </div>
+  <p class="mini" style="margin-top:1em">Практическая классификация для лекции — категории могут пересекаться.</p>
+</section>
+
+<!-- 06 -->
+<section class="slide">
+  <div class="eyebrow">Детализация · fidelity</div>
+  <h2>Столько деталей, сколько нужно гипотезе</h2>
+  <div class="grid three">
+    <div class="card aspect"><span class="tag">Low</span><h3>Бумага, схемы, примитивы</h3><p>Быстро и дёшево меняется.</p></div>
+    <div class="card fid-main"><span class="fun-badge">Сдаётся эта версия</span><span class="tag">Mid</span><h3>Работающие механики</h3><p>Временные ассеты, но играть уже можно.</p></div>
+    <div class="card aspect"><span class="tag">High</span><h3>Детализированный опыт</h3><p>Близко к финальному виду и ощущениям.</p></div>
+  </div>
+  <ul class="chips">
+    <li>Экономика → персонажей рисовать не нужно</li>
+    <li>Атмосфера хоррора → звук и свет нужны уже в первом прототипе</li>
+    <li>High fidelity ≠ vertical slice</li>
+  </ul>
+  <p class="mini">Vertical slice — законченный репрезентативный фрагмент будущей игры.</p>
+</section>
+
+<!-- 07 -->
+<section class="slide">
+  <div class="eyebrow">Core gameplay loop</div>
+  <div class="cycle-layout">
+    <div>
+      <h2>Основной игровой цикл</h2>
+      <p class="lead">Чтобы проверить основной игровой процесс, нужен хотя бы один законченный цикл.</p>
+      <p class="mini">Для проверки отдельной механики полный цикл не обязателен.</p>
+    </div>
+    <svg class="cycle" id="core-loop" viewBox="0 0 460 420" role="img" aria-label="Цикл: получить заказ, выбрать маршрут, выполнить доставку, оценить результат, изменить стратегию, новый заказ">
+      <g class="cycle-arcs"></g><g class="cycle-nodes"></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 08 -->
+<section class="slide">
+  <div class="eyebrow">Первый прототип</div>
+  <h2>Что включать, а что — пока нет</h2>
+  <div class="grid">
+    <div class="card"><h3>Нужно</h3><ul class="need"><li>основное действие</li><li>правила задачи</li><li>возможность ошибиться</li><li>последствия</li><li>обратная связь</li><li>повторная попытка</li></ul></div>
+    <div class="card"><h3>Пока не нужно</h3><ul class="skip"><li>главное меню</li><li>магазин и сохранения</li><li>десятки уровней</li><li>полноценный сюжет</li><li>финальная графика</li></ul><p>…если проверяется не именно это.</p></div>
+  </div>
+  <p class="punch">Работающая программа ≠ работающий игровой опыт.</p>
+</section>
+
+<!-- 09 -->
+<section class="slide">
+  <div class="eyebrow">Гипотеза</div>
+  <h2>Идея ≠ гипотеза</h2>
+  <table class="pairs">
+    <thead><tr><th>Идея</th><th>Гипотеза</th></tr></thead>
+    <tbody>
+      <tr><td>Игра про доставку</td><td>Ограниченное топливо побуждает игрока искать более эффективный маршрут</td></tr>
+      <tr><td>Система прокачки</td><td>Выбор улучшений заставит менять стратегию</td></tr>
+      <tr><td>Реалистичная физика</td><td>Инерция транспорта создаст интересные решения при управлении</td></tr>
+      <tr><td>Обучающая игра</td><td>После нескольких попыток игрок применит метод к новой задаче</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 10 -->
+<section class="slide">
+  <div class="eyebrow">Формула</div>
+  <h2>Как сформулировать гипотезу</h2>
+  <p class="formula">Если добавить <b>X</b>, игрок будет делать <b>Y</b>, что приведёт к <b>Z</b>.</p>
+  <ul class="chips"><li>Что наблюдаем?</li><li>Как измеряем?</li><li>С чем сравниваем?</li><li>Какой результат достаточен?</li></ul>
+  <div class="example"><strong>Пример.</strong> Если показать расход топлива на каждом ребре графа, игроки чаще будут сравнивать альтернативные пути и выбирать менее затратный маршрут. <strong>Наблюдаем:</strong> качество маршрута, число осмысленных перестроений и объяснение выбора.</div>
+  <p class="punch">Гипотезу формулируют до теста, а не задним числом.</p>
+</section>
+
+<!-- 11 -->
+<section class="slide">
+  <div class="eyebrow">Прототип обучающей игры</div>
+  <h2>Две гипотезы одной игры</h2>
+  <div class="grid">
+    <div class="card"><span class="tag">Игровая</span><h3>Интересно ли решать задачу?</h3></div>
+    <div class="card"><span class="tag">Учебная</span><h3>Осваивает ли игрок алгоритм и переносит ли навык на новую задачу?</h3></div>
+  </div>
+  <p class="punch">Механика связана с алгоритмом, а не служит тестом между уровнями.</p>
+</section>
+
+<!-- 12 -->
+<section class="slide">
+  <div class="eyebrow">Четыре результата</div>
+  <h2>Интерес × обучение</h2>
+  <div class="matrix-wrap">
+    <div class="axis-y">Образовательный эффект →</div>
+    <div class="matrix">
+      <div class="card"><h3>Учебный тренажёр</h3><p>Учит, но играть не хочется.</p></div>
+      <div class="card target"><h3>Цель проекта</h3><p>Интересно и учит.</p></div>
+      <div class="card"><h3>Неудачный прототип</h3><p>Ни интереса, ни эффекта.</p></div>
+      <div class="card"><h3>Развлекательная игра</h3><p>Интересно, но не учит.</p></div>
+    </div>
+    <div class="axis-x">Игровой интерес →</div>
+  </div>
+  <p class="mini" style="margin-top:.8em">Упрощённая модель для анализа, а не строгая классификация всех игр.</p>
+</section>
+
+<!-- 13 -->
+<section class="slide">
+  <div class="eyebrow">Сеттинг — не профессия</div>
+  <h2>Одна задача — два мира</h2>
+  <div class="grid">
+    <figure class="scene pvz" style="margin:0">
+      <div class="scene-top"><span>Пункт выдачи заказов</span><span>Срок: 18:00</span></div>
+      <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#f3efff"/><g stroke="#c9b9f2" stroke-width="6" stroke-linecap="round" fill="none"><path d="M40 110 L120 40 L210 100 L280 35"/><path d="M120 40 L280 35"/></g><g fill="#6a3fd6"><circle cx="40" cy="110" r="12"/><circle cx="120" cy="40" r="10"/><circle cx="210" cy="100" r="10"/><circle cx="280" cy="35" r="12"/></g><text x="22" y="140" font-size="12" font-weight="700" fill="#211533">ПВЗ</text><text x="236" y="68" font-size="12" font-weight="700" fill="#211533">Клиент</text></svg>
+      <p class="scene-rules">Маршруты · ограниченный ресурс · сроки доставки</p>
+    </figure>
+    <figure class="scene zombie" style="margin:0">
+      <div class="scene-top"><span>Убежища после апокалипсиса</span><span>Срок: 18:00</span></div>
+      <svg viewBox="0 0 320 150" aria-hidden="true"><rect width="320" height="150" fill="#eef0e4"/><g stroke="#b9bf9c" stroke-width="6" stroke-linecap="round" fill="none"><path d="M40 110 L120 40 L210 100 L280 35"/><path d="M120 40 L280 35"/></g><g fill="#4b5a2e"><circle cx="40" cy="110" r="12"/><circle cx="120" cy="40" r="10"/><circle cx="210" cy="100" r="10"/><circle cx="280" cy="35" r="12"/></g><text x="12" y="140" font-size="12" font-weight="700" fill="#211533">Аптека</text><text x="226" y="68" font-size="12" font-weight="700" fill="#211533">Убежище</text></svg>
+      <p class="scene-rules">Те же маршруты · тот же ресурс · те же сроки</p>
+    </figure>
+  </div>
+  <ul class="chips"><li>1. Сравнить реакцию на сеттинг</li><li>2. Проверить игровой опыт на одинаковых правилах</li><li>Новые опасности = уже не чистое сравнение сеттинга</li></ul>
+  <p class="mini">«Зомби интереснее» — не факт, а гипотеза, которую можно проверить.</p>
+</section>
+
+<!-- 14 Демо v0.1 -->
+<section class="slide demo-slide">
+  <div class="eyebrow">Пример · итерация v0.1</div>
+  <h2>Граф: найдите путь от A до B</h2>
+  <div class="demo" data-demo="0.1"></div>
+  <p class="demo-question">Что мы сейчас проверили и что нам ещё неизвестно?</p>
+</section>
+
+<!-- 15 Демо v0.2 -->
+<section class="slide demo-slide">
+  <div class="eyebrow">Пример · итерация v0.2</div>
+  <h2>Тот же граф — карта и бюджет топлива</h2>
+  <div class="demo" data-demo="0.2"></div>
+  <p class="demo-question">Что изменило ограничение? Что дал сеттинг — и как это разделить?</p>
+</section>
+
+<!-- 16 -->
+<section class="slide">
+  <div class="eyebrow">Процесс</div>
+  <div class="cycle-layout">
+    <div>
+      <h2>Цикл прототипирования</h2>
+      <ul>
+        <li>За итерацию меняйте <strong>один существенный фактор</strong>.</li>
+        <li>Фиксируйте версию, условия и результаты.</li>
+      </ul>
+    </div>
+    <svg class="cycle" viewBox="0 0 460 420" role="img" aria-label="Цикл: гипотеза, прототип, плейтест, анализ, решение, следующая гипотеза">
+      <defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a98bd6"/></marker></defs>
+      <g id="cycle-arcs"></g><g id="cycle-nodes"></g>
+    </svg>
+  </div>
+</section>
+
+<!-- 17 -->
+<section class="slide">
+  <div class="eyebrow">Плейтест и метрики</div>
+  <h2>Как проводить плейтест</h2>
+  <div class="grid">
+    <div>
+      <ul>
+        <li>Минимум инструкций.</li>
+        <li>Наблюдайте. Не подсказывайте, не оправдывайте механику, не убеждайте, что игра интересная.</li>
+        <li>После: какую цель понял? почему так решал? где было трудно? хочется ли повторить?</li>
+      </ul>
+      <p class="mini">Долгая сессия — это интерес или непонимание? Смотрите метрики вместе с наблюдениями. Не собирайте лишних персональных данных.</p>
+    </div>
+    <table class="pairs wide">
+      <thead><tr><th>Субъективное</th><th>Наблюдаемое</th></tr></thead>
+      <tbody>
+        <tr><td>Было ли интересно?</td><td>Время сессии</td></tr>
+        <tr><td>Что понравилось?</td><td>Количество попыток</td></tr>
+        <tr><td>Что было непонятно?</td><td>Ошибки и паузы</td></tr>
+        <tr><td>Почему выбрал этот путь?</td><td>Эффективность решения</td></tr>
+        <tr><td>Хочется играть дальше?</td><td>Добровольная повторная попытка</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- 18 -->
+<section class="slide">
+  <div class="eyebrow">Образовательный эффект</div>
+  <h2>Как проверить, что игра учит</h2>
+  <ul class="flow"><li>Pre-test</li><li class="loop">Игра</li><li>Post-test с новой эквивалентной задачей</li></ul>
+  <div class="grid" style="margin-top:1em">
+    <div class="card"><h3>Проверяйте не только очки</h3><p>Понимание шагов алгоритма, типичные ошибки, самостоятельный перенос навыка.</p></div>
+    <div class="card"><h3>«До/после» ≠ доказательство</h3><p>Для причинных выводов нужны сопоставимые группы, единые условия и обоснованный дизайн исследования.</p></div>
+  </div>
+  <p class="mini" style="margin-top:1em">Оценка метода интеграции и оценка образовательной эффективности конкретной игры — разные уровни. Не называйте группу «экспериментальной» или «контрольной» без протокола.</p>
+</section>
+
+<!-- 19 -->
+<section class="slide">
+  <div class="eyebrow">Результат теста</div>
+  <h2>Что делать с результатом?</h2>
+  <div class="grid three">
+    <div class="card verdict go"><h3>Продолжить</h3><p>Данные поддерживают гипотезу.</p></div>
+    <div class="card verdict fix"><h3>Изменить реализацию</h3><p>Есть проблемы или неопределённость.</p></div>
+    <div class="card verdict stop"><h3>Отказаться</h3><p>Механика не оправдала ожиданий.</p></div>
+  </div>
+  <p class="punch">Опровергнутая гипотеза — тоже результат. Не защищайте идею только потому, что на неё потрачено время.</p>
+</section>
+
+<!-- 20 -->
+<section class="slide final">
+  <div class="eyebrow" style="color:#e3ccff">Финал</div>
+  <h2>Не доказывайте, что идея хорошая.<br>Проверяйте, хорошая ли она.</h2>
+  <p class="lead">Фан не всегда придумывают — иногда его находят. Прототип — инструмент получения знаний, а не уменьшенная копия готовой игры.</p>
+</section>
+
+<!-- 21 -->
+<section class="slide" id="finding-fun" data-step-reveal="Открыть ответ">
+  <div class="eyebrow">В поисках фана · finding the fun</div>
+  <h2>Что объединяет эти игры?</h2>
+  <ol class="titles">
+    <li><a href="#22" style="--img:url(assets/cases/gta-1997.webp)">Grand Theft Auto <small>1997</small></a></li>
+    <li><a href="#23" style="--img:url(assets/cases/into-the-breach.webp)">Into the Breach <small>2018</small></a></li>
+    <li><a href="#24" style="--img:url(assets/cases/splatoon.webp)">Splatoon <small>2015</small></a></li>
+    <li><a href="#25" style="--img:url(assets/cases/subnautica.webp)">Subnautica <small>2018</small></a></li>
+    <li><a href="#26" style="--img:url(assets/cases/dead-cells.webp)">Dead Cells <small>2018</small></a></li>
+    <li><a href="#27" style="--img:url(assets/cases/steamworld-dig.webp)">SteamWorld Dig <small>2013</small></a></li>
+    <li><a href="#28" style="--img:url(assets/cases/doom-2016.webp)">DOOM <small>2016</small></a></li>
+  </ol>
+  <p class="reveal-question">Подумайте, прежде чем открыть ответ.</p>
+  <p class="reveal-answer"><strong>На каком-то этапе разработки даже их авторы были недовольны игровым процессом.</strong></p>
+  <p class="mini">Каждый кейс: кадры прототипа и релиза, цитата автора и урок. Это не всегда самый первый прототип, и одно изменение не гарантировало успех. Кейсы независимы — любой можно пропустить.</p>
+</section>
+
+<!-- 22 GTA -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 1 · найти неожиданный фан</div><h2>Grand Theft Auto</h2><span class="case-meta">1997 · DMA Design</span></div>
+  <div class="shots n2"><figure class="shot proto"><img src="assets/cases/gta-race-n-chase.webp" alt="Race 'n' Chase: вид сверху на город с машинами" loading="lazy" decoding="async"><figcaption><b>Прототип</b><span class="src">Википедия</span></figcaption></figure><figure class="shot release"><img src="assets/cases/gta-1997.webp" alt="GTA 1997 года: улица с машинами, вид сверху" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Википедия</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“Driving safely and sensibly to your destination — observing all road safety — was about as much fun as Sim Driving Instructor.”</p><p class="ru">«Аккуратно ехать к цели, соблюдая все правила дорожного движения, было примерно так же весело, как в симуляторе автоинструктора».</p><footer>Брайан Бэглоу, DMA Design, о роли полицейского — Edge, «The making of Grand Theft Auto», ч. 2 «Cops or robbers»</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Игрок стал не полицейским, а преступником — город превратился в площадку для свободы действий.</p><p class="lesson-text">Интересное бывает не там, где задумал автор. Прототип показывает, во что на самом деле хочется играть.</p></div>
+  </div>
+</section>
+
+<!-- 23 Into the Breach -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 2 · убрать лишнее</div><h2>Into the Breach</h2><span class="case-meta">2018 · Subset Games</span></div>
+  <div class="shots n2"><figure class="shot release"><img src="assets/cases/into-the-breach.webp" alt="Бой на сетке: видно, куда ударят враги" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure><figure class="shot release"><img src="assets/cases/into-the-breach-2.webp" alt="Карта острова с целями миссии" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“It wasn't very interesting or unique.”</p><p class="ru">«Это было не особенно интересно или уникально».</p><footer>Джастин Ма о самой ранней версии игры — доклад на TGDF 2018</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Показали игроку намерения врагов и вырезали лишние системы — осталось около 10% задуманного.</p><p class="lesson-text">Иногда нужно не добавлять механики, а убрать мешающие интересным решениям.</p></div>
+  </div>
+</section>
+
+<!-- 24 Splatoon -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 3 · связать механики</div><h2>Splatoon</h2><span class="case-meta">2015 · Nintendo</span></div>
+  <div class="shots n3"><figure class="shot proto"><img src="assets/cases/splatoon-proto-tofu.webp" alt="Прототип: белые и чёрные блоки-«тофу» красят арену" loading="lazy" decoding="async"><figcaption><b>Прототип</b><span class="src">Iwata Asks</span></figcaption></figure><figure class="shot proto"><img src="assets/cases/splatoon-proto-rabbit.webp" alt="Следующий прототип: персонаж-кролик с водяным пистолетом" loading="lazy" decoding="async"><figcaption><b>Прототип</b><span class="src">Iwata Asks</span></figcaption></figure><figure class="shot release"><img src="assets/cases/splatoon.webp" alt="Игрок закрашивает арену краской своей команды" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Википедия</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“There's no appeal to this game.”</p><p class="ru">«В этой игре нет ничего привлекательного».</p><footer>Слова Сигэру Миямото в пересказе продюсера Хисаси Ногами — интервью Edge</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Связали окраску, перемещение по краске и превращение в кальмара в одно целое.</p><p class="lesson-text">Важны не отдельные механики, а то, как они связаны между собой.</p></div>
+  </div>
+</section>
+
+<!-- 25 Subnautica -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 4 · добавить последствия</div><h2>Subnautica</h2><span class="case-meta">2018 · Unknown Worlds</span></div>
+  <div class="shots n3"><figure class="shot proto"><img src="assets/cases/subnautica-proto-1.webp" alt="Ранний прототип: подлодка, собранная из белых блоков" loading="lazy" decoding="async"><figcaption><b>Прототип</b><span class="src">слайды GDC</span></figcaption></figure><figure class="shot proto"><img src="assets/cases/subnautica-proto-2.webp" alt="Ранний прототип: рычаг управления внутри собранной подлодки" loading="lazy" decoding="async"><figcaption><b>Прототип</b><span class="src">слайды GDC</span></figcaption></figure><figure class="shot release"><img src="assets/cases/subnautica.webp" alt="Подводный аппарат игрока среди рифов" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“It wasn't fun.”</p><p class="ru">«Это было неинтересно».</p><footer>Йонас Бётель, ведущий программист, — доклад на GDC 2019</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Отказались от сборных подлодок. Плавание ожило, когда добавили затопление и ремонт на глубине.</p><p class="lesson-text">Действие становится интересным, когда у решений появляются риски и последствия.</p></div>
+  </div>
+</section>
+
+<!-- 26 Dead Cells -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 5 · изменить направление</div><h2>Dead Cells</h2><span class="case-meta">2018 · Motion Twin</span></div>
+  <div class="shots n2"><figure class="shot release"><img src="assets/cases/dead-cells.webp" alt="Герой сражается на платформах" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure><figure class="shot release"><img src="assets/cases/dead-cells-2.webp" alt="Бой на мосту против босса" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“We tried it and tested it and we found it wasn't fun.”</p><p class="ru">«Мы попробовали, протестировали и поняли, что это неинтересно».</p><footer>Себастьен Бенар, геймдизайнер, — стрим Gamasutra</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Вместо продолжения многопользовательской Die2Nite — одиночный roguelike-платформер.</p><p class="lesson-text">Если гипотеза не работает, можно поменять даже жанр и структуру проекта.</p></div>
+  </div>
+</section>
+
+<!-- 27 SteamWorld Dig -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 6 · уточнить цели</div><h2>SteamWorld Dig</h2><span class="case-meta">2013 · Image &amp; Form</span></div>
+  <div class="shots n2"><figure class="shot release"><img src="assets/cases/steamworld-dig-2.webp" alt="Городок на поверхности, откуда игрок спускается в шахту" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure><figure class="shot release"><img src="assets/cases/steamworld-dig.webp" alt="Робот-шахтёр в выкопанной шахте" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“The game simply wasn't fun to play.”</p><p class="ru">«В игру просто было неинтересно играть».</p><footer>Брьянн Сигургейрссон, Image &amp; Form, — интервью Super Phillip Central, 2013</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Добавили прыжок от стены и сократили обучение до минимума.</p><p class="lesson-text">Работающая игра ≠ интересная. Понятные цели и обратная связь — часть игрового опыта.</p></div>
+  </div>
+</section>
+
+<!-- 28 DOOM -->
+<section class="slide case">
+  <div class="case-head"><div class="eyebrow">Кейс 7 · изменить стимулы</div><h2>DOOM</h2><span class="case-meta">2016 · id Software</span></div>
+  <div class="shots n2"><figure class="shot release"><img src="assets/cases/doom-2016-2.webp" alt="Игрок добивает демона в ближнем бою" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure><figure class="shot release"><img src="assets/cases/doom-2016.webp" alt="Демон атакует игрока" loading="lazy" decoding="async"><figcaption><b>Релиз</b><span class="src">Steam</span></figcaption></figure></div>
+  <div class="case-bottom">
+    <blockquote><p class="en">“The combat just wasn’t working at all.”</p><p class="ru">«Бой совершенно не работал».</p><footer>Марти Стрэттон, id Software, — интервью Gamasutra</footer></blockquote>
+    <div class="case-lesson"><p class="change"><b>Что изменили:</b> Демоны стали держать позицию — теперь вперёд идёт игрок.</p><p class="lesson-text">Смотрите, как игрок действительно играет. Правила должны поощрять желаемое поведение.</p></div>
+  </div>
+</section>
+
+</main><nav class="controls" aria-label="Управление слайдами"><button id="prev" aria-label="Предыдущий слайд">←</button><button id="next" aria-label="Следующий слайд">→</button></nav><script>
+/* ---------- Циклы (слайды 9 и 22) ---------- */
+function drawCycle(svg, labels) {
+  const arcs = svg.querySelector('#cycle-arcs, .cycle-arcs');
+  const nodes = svg.querySelector('#cycle-nodes, .cycle-nodes');
+  const ns = 'http://www.w3.org/2000/svg';
+  const cx = 230, cy = 210, r = 150, n = labels.length;
+  const pos = labels.map((_, k) => {
+    const a = -Math.PI / 2 + k * 2 * Math.PI / n;
+    return [cx + r * Math.cos(a), cy + r * Math.sin(a), a];
+  });
+  pos.forEach((p, k) => {
+    const a1 = p[2] + .32, a2 = pos[(k + 1) % n][2] - .32 + (k === n - 1 ? 2 * Math.PI : 0);
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('class', 'arc');
+    path.setAttribute('d', `M${cx + r * Math.cos(a1)} ${cy + r * Math.sin(a1)} A${r} ${r} 0 0 1 ${cx + r * Math.cos(a2)} ${cy + r * Math.sin(a2)}`);
+    arcs.append(path);
+  });
+  labels.forEach((label, k) => {
+    const [x, y] = pos[k];
+    const g = document.createElementNS(ns, 'g');
+    const lines = label.split('\n');
+    const w = Math.max(...lines.map(l => l.length)) * 8.6 + 22, h = lines.length * 18 + 14;
+    const rect = document.createElementNS(ns, 'rect');
+    Object.entries({ class: 'node', x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 12 }).forEach(([a, v]) => rect.setAttribute(a, v));
+    g.append(rect);
+    lines.forEach((line, i) => {
+      const t = document.createElementNS(ns, 'text');
+      t.setAttribute('x', x); t.setAttribute('y', y - (lines.length - 1) * 9 + i * 18 + 5);
+      t.setAttribute('text-anchor', 'middle'); t.textContent = line;
+      g.append(t);
+    });
+    nodes.append(g);
+  });
+}
+drawCycle(document.querySelector('.cycle:not(#core-loop)'), ['Гипотеза', 'Прототип', 'Плейтест', 'Анализ', 'Решение', 'Следующая\nгипотеза']);
+drawCycle(document.getElementById('core-loop'), ['Получить\nзаказ', 'Выбрать\nмаршрут', 'Выполнить\nдоставку', 'Оценить\nрезультат', 'Изменить\nстратегию', 'Новый\nзаказ']);
+
+/* ---------- Демонстрация: кратчайший путь (Дейкстра) ---------- */
+// Одинаковые узлы и веса во всех версиях — условия сравнимы.
+const NODES = {
+  A: { x: 70, y: 190, city: 'Склад' },
+  C: { x: 215, y: 75, city: 'Мост' },
+  D: { x: 215, y: 305, city: 'Рынок' },
+  E: { x: 350, y: 190, city: 'Площадь' },
+  F: { x: 490, y: 75, city: 'Парк' },
+  G: { x: 490, y: 305, city: 'Порт' },
+  B: { x: 620, y: 190, city: 'Клиент' },
+};
+const EDGES = [['A','C',3],['A','D',2],['A','E',9],['C','E',2],['C','F',8],['D','E',3],['D','G',7],['E','F',2],['E','G',5],['E','B',9],['F','B',3],['G','B',4]];
+const ADJ = {};
+for (const id in NODES) ADJ[id] = {};
+EDGES.forEach(([a, b, w]) => { ADJ[a][b] = w; ADJ[b][a] = w; });
+const TASKS = [['A','B'], ['C','G'], ['D','F'], ['G','C']];
+const BUDGET = 13;
+
+function dijkstra(start) {
+  const dist = {}, prev = {}, ways = {}, done = new Set(), order = [];
+  for (const id in NODES) { dist[id] = Infinity; prev[id] = []; ways[id] = 0; }
+  dist[start] = 0; ways[start] = 1;
+  while (done.size < Object.keys(NODES).length) {
+    let u = null;
+    for (const id in NODES) if (!done.has(id) && (u === null || dist[id] < dist[u])) u = id;
+    if (u === null || dist[u] === Infinity) break;
+    done.add(u);
+    order.push({ node: u, dist: dist[u], via: prev[u][0] || null });
+    for (const v in ADJ[u]) {
+      if (done.has(v)) continue;
+      const alt = dist[u] + ADJ[u][v];
+      if (alt < dist[v]) { dist[v] = alt; prev[v] = [u]; ways[v] = ways[u]; }
+      else if (alt === dist[v]) { prev[v].push(u); ways[v] += ways[u]; }
+    }
+  }
+  return { dist, prev, ways, order };
+}
+function onePath(prev, goal) { const p = [goal]; while (prev[p[0]].length) p.unshift(prev[p[0]][0]); return p; }
+function pathCost(path) { let c = 0; for (let i = 1; i < path.length; i++) c += ADJ[path[i - 1]][path[i]]; return c; }
+
+function makeDemo(root) {
+  const version = root.dataset.demo;
+  const ns = 'http://www.w3.org/2000/svg';
+  const state = { task: 0, path: [], done: false, skin: version === '0.1' ? 'graph' : (version === '0.2' ? 'city' : 'city'), log: [], shown: 0, attempt: 1 };
+  const budgeted = version === '0.2';
+  root.innerHTML = `
+    <div class="demo-board"><svg viewBox="0 0 690 380" role="group" aria-label="Граф дорог"></svg></div>
+    <div class="demo-panel">
+      ${version === '0.2' ? `<div class="card"><div class="demo-stat"><span>Вид</span><span class="seg" role="group" aria-label="Вид карты"><button type="button" data-skin="graph">Граф</button><button type="button" data-skin="city">Город</button></span></div><p class="mini" style="margin:.4em 0 0">Правила и бюджет одинаковые в обоих видах — так сравнивают сеттинг.</p></div>` : ''}
+      <div class="card task"></div>
+      <div class="card"><div class="demo-stat"><span class="cost-label">Стоимость пути</span><b class="cost">0</b></div>${budgeted ? '<div class="fuel" aria-hidden="true"><i></i></div>' : ''}</div>
+      <div class="demo-msg" role="status" aria-live="polite"></div>
+      <div class="demo-actions">
+        <button type="button" data-act="undo">Шаг назад</button>
+        <button type="button" data-act="reset">Сбросить</button>
+        ${version === '0.3' ? '<button type="button" data-act="next" class="primary">Новая задача</button>' : ''}
+      </div>
+      ${version === '0.3' ? '<div class="card explain" hidden><h3 style="font-size:1em">Как это считает Дейкстра</h3><ol class="dijkstra"></ol><div class="demo-actions"><button type="button" data-act="step">Следующий шаг</button><button type="button" data-act="all">Показать всё</button></div></div>' : ''}
+      <details class="demo-log"><summary>Лог событий (только в этой вкладке)</summary><pre></pre></details>
+    </div>`;
+  const svg = root.querySelector('svg');
+  const board = root.querySelector('.demo-board');
+  const msg = root.querySelector('.demo-msg');
+  const costEl = root.querySelector('.cost');
+  const fuel = root.querySelector('.fuel');
+
+  // Город: кварталы на фоне
+  const blocks = document.createElementNS(ns, 'g'); blocks.setAttribute('class', 'blocks');
+  [[110,110,70,40],[280,110,40,50],[400,110,60,40],[110,240,70,40],[280,240,40,40],[400,240,60,40],[540,240,40,40],[540,110,40,40]].forEach(([x,y,w,h]) => {
+    const r = document.createElementNS(ns, 'rect'); Object.entries({x,y,width:w,height:h,rx:6}).forEach(([a,v]) => r.setAttribute(a,v)); blocks.append(r);
+  });
+  svg.append(blocks);
+  const edgeEls = {};
+  EDGES.forEach(([a, b, w]) => {
+    const A = NODES[a], B = NODES[b];
+    const line = document.createElementNS(ns, 'line');
+    Object.entries({ x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: 'edge' }).forEach(([k, v]) => line.setAttribute(k, v));
+    const lane = document.createElementNS(ns, 'line');
+    Object.entries({ x1: A.x, y1: A.y, x2: B.x, y2: B.y, class: 'lane' }).forEach(([k, v]) => lane.setAttribute(k, v));
+    svg.append(line, lane);
+    edgeEls[a + b] = edgeEls[b + a] = line;
+    lane.dataset.lane = '1';
+  });
+  EDGES.forEach(([a, b, w]) => {
+    const A = NODES[a], B = NODES[b];
+    const t = document.createElementNS(ns, 'text');
+    const mx = (A.x + B.x) / 2, my = (A.y + B.y) / 2;
+    const dx = B.y - A.y, dy = A.x - B.x, len = Math.hypot(dx, dy);
+    t.setAttribute('x', mx + dx / len * 14); t.setAttribute('y', my + dy / len * 14 + 5);
+    t.setAttribute('text-anchor', 'middle'); t.setAttribute('class', 'w'); t.dataset.w = w;
+    svg.append(t);
+  });
+  const nodeEls = {};
+  for (const id in NODES) {
+    const { x, y } = NODES[id];
+    const g = document.createElementNS(ns, 'g');
+    g.setAttribute('class', 'n'); g.setAttribute('tabindex', '0'); g.setAttribute('role', 'button');
+    const c = document.createElementNS(ns, 'circle'); c.setAttribute('cx', x); c.setAttribute('cy', y); c.setAttribute('r', 24);
+    const t = document.createElementNS(ns, 'text'); t.setAttribute('x', x); t.setAttribute('y', y + 6); t.setAttribute('text-anchor', 'middle');
+    const city = document.createElementNS(ns, 'text'); city.setAttribute('x', x); city.setAttribute('y', y + 42); city.setAttribute('text-anchor', 'middle'); city.setAttribute('class', 'city');
+    g.append(c, t, city);
+    g.addEventListener('click', () => pick(id));
+    g.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); pick(id); } });
+    svg.append(g); nodeEls[id] = g;
+  }
+
+  const now = () => new Date().toTimeString().slice(0, 8);
+  function log(type, extra = {}) {
+    const [s, g] = TASKS[state.task];
+    state.log.push({ t: now(), v: version, skin: state.skin, task: `${s}→${g}`, type, edges: state.path.slice(1).map((n, i) => state.path[i] + n), cost: pathCost(state.path), ...extra });
+    root.querySelector('.demo-log pre').textContent = state.log.slice(-40).map(e => JSON.stringify(e)).join('\n');
+  }
+  const unit = () => (state.skin === 'city' ? ' л' : '');
+  const name = id => (state.skin === 'city' ? NODES[id].city : id);
+  function say(text, kind = '') { msg.textContent = text; msg.className = 'demo-msg' + (kind ? ' ' + kind : ''); }
+
+  function render() {
+    const [start, goal] = TASKS[state.task];
+    const cur = state.path[state.path.length - 1];
+    const used = new Set();
+    for (let i = 1; i < state.path.length; i++) used.add(state.path[i - 1] + state.path[i]);
+    board.classList.toggle('city', state.skin === 'city');
+    svg.querySelectorAll('[data-lane]').forEach(l => l.style.display = state.skin === 'city' ? '' : 'none');
+    blocks.style.display = state.skin === 'city' ? '' : 'none';
+    svg.querySelectorAll('.w').forEach(t => { t.textContent = t.dataset.w + unit(); });
+    for (const k in edgeEls) edgeEls[k].classList.remove('on', 'opt');
+    used.forEach(k => edgeEls[k].classList.add('on'));
+    if (state.done && version === '0.3' && state.showOpt) {
+      const p = onePath(dijkstra(start).prev, goal);
+      for (let i = 1; i < p.length; i++) if (!used.has(p[i - 1] + p[i]) && !used.has(p[i] + p[i - 1])) edgeEls[p[i - 1] + p[i]].classList.add('opt');
+    }
+    for (const id in NODES) {
+      const g = nodeEls[id];
+      g.querySelector('text').textContent = id;
+      g.querySelector('.city').textContent = state.skin === 'city' ? NODES[id].city : '';
+      g.classList.toggle('start', id === start);
+      g.classList.toggle('goal', id === goal);
+      g.classList.toggle('in', state.path.includes(id));
+      g.classList.toggle('cur', id === cur);
+      g.classList.toggle('reach', !state.done && ADJ[cur]?.[id] !== undefined && !state.path.includes(id));
+      g.setAttribute('aria-label', `${name(id)}${id === start ? ', старт' : ''}${id === goal ? ', цель' : ''}${state.path.includes(id) ? ', в маршруте' : ''}`);
+    }
+    const cost = pathCost(state.path);
+    costEl.textContent = budgeted ? `${cost} / ${BUDGET}${unit()}` : cost + unit();
+    if (fuel) { const left = Math.max(0, BUDGET - cost); fuel.querySelector('i').style.width = (left / BUDGET * 100) + '%'; fuel.classList.toggle('low', left < 4); }
+    root.querySelector('.task').innerHTML = version === '0.1'
+      ? `<b>Задача:</b> пройти от <b>${start}</b> до <b>${goal}</b>. Нажимайте на соседние узлы. Стоимость пути — сумма весов рёбер.`
+      : version === '0.2'
+        ? `<b>Задача:</b> доставить груз из <b>${name(start)}</b> в <b>${name(goal)}</b>. Топлива ${BUDGET}${unit() || ' ед.'} — на любой путь не хватит.`
+        : `<b>Задача ${state.task + 1} из ${TASKS.length}:</b> из <b>${name(start)}</b> в <b>${name(goal)}</b> как можно дешевле. Попытка ${state.attempt}.`;
+    root.querySelector('[data-act="undo"]').disabled = state.path.length <= 1 || state.done;
+    root.querySelectorAll('[data-skin]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.skin === state.skin)));
+  }
+
+  function deadEnd() {
+    const cur = state.path[state.path.length - 1];
+    const cost = pathCost(state.path);
+    return !Object.keys(ADJ[cur]).some(n => !state.path.includes(n) && (!budgeted || cost + ADJ[cur][n] <= BUDGET));
+  }
+
+  function pick(id) {
+    if (state.done) { say('Маршрут завершён. Сбросьте его или начните новую попытку.'); return; }
+    const [, goal] = TASKS[state.task];
+    const cur = state.path[state.path.length - 1];
+    if (id === cur) return;
+    if (state.path.includes(id)) { say(`${name(id)} уже в маршруте — возвращаться нельзя.`, 'err'); log('blocked', { reason: 'visited', node: id }); return; }
+    const w = ADJ[cur][id];
+    if (w === undefined) { say(`Нет дороги из ${name(cur)} в ${name(id)}.`, 'err'); log('blocked', { reason: 'no-edge', node: id }); return; }
+    const cost = pathCost(state.path);
+    if (budgeted && cost + w > BUDGET) { say(`Не хватит топлива: осталось ${BUDGET - cost}, а дорога стоит ${w}.`, 'err'); log('blocked', { reason: 'budget', node: id }); return; }
+    state.path.push(id);
+    log('step', { node: id });
+    if (id === goal) return finish();
+    if (deadEnd()) { say(budgeted ? 'Тупик: дальше не хватит топлива. Отмените шаг или сбросьте маршрут.' : 'Тупик: все соседи уже в маршруте. Отмените шаг или сбросьте маршрут.', 'err'); log('dead-end'); }
+    else say(`${name(cur)} → ${name(id)}: +${w}${unit()}.`);
+    render();
+  }
+
+  function finish() {
+    state.done = true;
+    const [start, goal] = TASKS[state.task];
+    const cost = pathCost(state.path);
+    if (version === '0.3') {
+      const d = dijkstra(start);
+      const best = d.dist[goal], ways = d.ways[goal];
+      const diff = cost - best;
+      const others = ways > 1 ? ` Оптимальных маршрутов: ${ways}.` : '';
+      if (diff === 0) say(`Готово: ${cost}${unit()} — это оптимум.${others}${ways > 1 ? ' Зелёный пунктир — ещё один.' : ''}`, 'ok');
+      else say(`Готово: ${cost}${unit()}. Оптимум — ${best}${unit()}: +${diff} (+${Math.round(diff / best * 100)}%).${others} Зелёный пунктир — один из оптимальных путей.`, 'err');
+      state.showOpt = true;
+      const box = root.querySelector('.explain'); box.hidden = false; state.shown = 0; showSteps(d);
+      log('finish', { optimum: best, deviation: diff, optimalPaths: ways });
+    } else {
+      say(`Доставлено за ${cost}${unit()}. ${version === '0.1' ? 'Хороший ли это путь? Пока мы этого не показываем.' : `Осталось топлива: ${BUDGET - cost}.`}`, 'ok');
+      log('finish');
+    }
+    render();
+  }
+
+  function showSteps(d = dijkstra(TASKS[state.task][0])) {
+    const list = root.querySelector('.dijkstra');
+    if (!list) return;
+    list.innerHTML = d.order.slice(0, state.shown).map((s, i) => `<li>${i === 0 ? `Старт: <b>${name(s.node)}</b> = 0` : `Ближайший необработанный узел — <b>${name(s.node)}</b>: ${s.dist}${unit()} через ${name(s.via)}`}</li>`).join('')
+      || '<li>Алгоритм каждый раз берёт ближайший ещё не обработанный узел и обновляет расстояния до его соседей.</li>';
+    root.querySelector('[data-act="step"]').disabled = state.shown >= d.order.length;
+  }
+
+  function reset(type = 'reset') {
+    if (state.path.length > 1 || state.done) log(type);
+    state.path = [TASKS[state.task][0]]; state.done = false; state.showOpt = false;
+    const box = root.querySelector('.explain'); if (box) box.hidden = true;
+    say(version === '0.3' ? 'Постройте маршрут. После финиша покажем оптимум и разбор.' : 'Выберите соседний узел, чтобы начать маршрут.');
+    render();
+  }
+
+  root.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.skin) { state.skin = b.dataset.skin; log('skin'); reset('skin-switch'); return; }
+    switch (b.dataset.act) {
+      case 'undo': if (state.path.length > 1 && !state.done) { state.path.pop(); log('undo'); say('Шаг отменён.'); render(); } break;
+      case 'reset': if (state.done) state.attempt++; reset(state.done ? 'retry' : 'reset'); break;
+      case 'next': state.task = (state.task + 1) % TASKS.length; state.attempt = 1; reset('new-task'); break;
+      case 'step': state.shown++; showSteps(); break;
+      case 'all': state.shown = Infinity; showSteps(); break;
+    }
+  });
+  reset();
+}
+document.querySelectorAll('[data-demo]').forEach(makeDemo);
+
+/* ---------- Навигация по слайдам (как в первой лекции) ---------- */
+const slides = [...document.querySelectorAll('.slide')];
+const deck = document.getElementById('deck');
+const slideNumber = document.getElementById('slide-number');
+const nextButton = document.getElementById('next');
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+let i = -1;
+let transition;
+// Внутри окошка шпаргалки логотип не уводит на шпаргалку повторно.
+if (window.self !== window.top) document.querySelector('.brand a')?.removeAttribute('href');
+
+function fitSlide() {
+  const slide = slides[i];
+  slide.style.removeProperty('--slide-scale');
+  const { paddingTop, paddingBottom } = getComputedStyle(deck);
+  const available = deck.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom);
+  slide.style.setProperty('--slide-scale', Math.min(1, available / slide.offsetHeight));
+}
+
+function show(n) {
+  const next = Math.max(0, Math.min(slides.length - 1, n));
+  if (next === i) return;
+  transition?.cancel();
+  const previous = i;
+  i = next;
+  slides.forEach((slide, index) => slide.classList.toggle('active', index === i));
+  fitSlide();
+  slideNumber.textContent = `${i + 1}/${slides.length}`;
+  slideNumber.setAttribute('aria-label', `Слайд ${i + 1} из ${slides.length}`);
+  slides[i].classList.remove('step-revealed');
+  nextButton.setAttribute('aria-label', slides[i].dataset.stepReveal || 'Следующий слайд');
+  history.replaceState(null, '', `#${i + 1}`);
+  if (previous < 0 || reduceMotion.matches) return;
+  const offset = i > previous ? 26 : -26;
+  transition = slides[i].animate([
+    { opacity: 0, transform: `translateX(${offset}px) scale(.99)` },
+    { opacity: 1, transform: 'none' },
+  ], { duration: 340, easing: 'cubic-bezier(.2,.75,.25,1)' });
+}
+
+function advance(repeat = false) {
+  const slide = slides[i];
+  if (slide.dataset.stepReveal && !slide.classList.contains('step-revealed')) {
+    if (repeat) return;
+    slide.classList.add('step-revealed');
+    nextButton.setAttribute('aria-label', 'Следующий слайд');
+    return;
+  }
+  show(i + 1);
+}
+
+document.getElementById('prev').onclick = () => show(i - 1);
+nextButton.onclick = () => advance();
+
+document.addEventListener('keydown', event => {
+  if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.altKey) return;
+  // Не перехватываем клавиши, когда фокус в интерактивных элементах демо и форм.
+  const interactive = event.target.closest?.('button, a, input, select, textarea, summary, [role="button"]');
+  switch (event.code) {
+    case 'Space':
+      if (interactive) return;
+    case 'ArrowRight':
+    case 'PageDown':
+      event.preventDefault();
+      advance(event.repeat);
+      break;
+    case 'ArrowLeft':
+    case 'PageUp':
+      event.preventDefault();
+      show(i - 1);
+      break;
+    case 'Home':
+      event.preventDefault();
+      show(0);
+      break;
+    case 'End':
+      event.preventDefault();
+      show(slides.length - 1);
+      break;
+    case 'KeyF':
+      if (event.repeat || interactive?.matches('input, textarea')) return;
+      event.preventDefault();
+      if (document.fullscreenElement) document.exitFullscreen?.();
+      else document.documentElement.requestFullscreen?.();
+      break;
+  }
+});
+
+// Прямые ссылки на слайды: …/presentation-2.html#12 и ссылки внутри презентации.
+addEventListener('hashchange', () => { const n = Number(location.hash.slice(1)); if (n) show(n - 1); });
+show(Number(location.hash.slice(1)) - 1 || 0);
+new ResizeObserver(fitSlide).observe(deck);
+</script></body></html>
