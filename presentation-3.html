@@ -448,6 +448,210 @@ body:has(.final.active) .brand img { filter: none; }
   .checklist { grid-template-columns: 1fr; }
   .xp { min-height: 40vh; }
 }
+
+/* ===== Конструктор игр ===== */
+.p2-take { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 1.4vw, 20px); margin-top: 1.2em; }
+.p2-take > div { padding: clamp(14px, 1.8vw, 24px); border-radius: 16px; border: 2px solid; }
+.p2-take b { display: block; font-size: 1.15em; margin-bottom: .2em; }
+.p2-take p { margin: 0; color: var(--muted); }
+.p2-yes { background: var(--good-bg); border-color: #23835a; } .p2-yes b { color: var(--good); }
+.p2-no { background: var(--bad-bg); border-color: #cb344f; } .p2-no b { color: var(--bad); }
+.p2-chip { display: inline-grid; place-items: center; min-width: 2.2em; padding: .35em .7em; border-radius: 10px; background: #fff; border: 2px solid var(--line); font-weight: 800; color: var(--ink); line-height: 1.15; text-align: center; }
+.p2-chip.x { background: var(--violet); border-color: var(--violet); color: #fff; }
+.p2-chip.res { background: #ffd23f; border-color: #e6b800; }
+.p2-chip.gone { opacity: .35; text-decoration: line-through; }
+.p2-pipe { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .6em; margin: .4em 0 1em; font-size: clamp(16px, 1.7vw, 26px); }
+.p2-box { padding: .55em .9em; border-radius: 14px; font-weight: 800; text-align: center; line-height: 1.1; }
+.p2-box.ref { background: var(--violet-soft); color: var(--violet); }
+.p2-box.new { background: #ffd23f; color: #211533; }
+.p2-arrow { color: var(--muted); font-size: 1.3em; }
+.p2-tokens { display: flex; gap: .3em; }
+.slide.active .p2-tokens.swap .x { animation: p2-swap 1.4s .4s both cubic-bezier(.2,.75,.25,1); }
+@keyframes p2-swap { 0% { transform: translateY(-40%) scale(.6); opacity: 0; } 60% { transform: translateY(6%) scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+.p2-steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; margin: 0; padding: 0; list-style: none; counter-reset: p2; }
+.p2-steps li { margin: 0; padding: .7em .9em; border-radius: 12px; background: #fff; border: 1px solid var(--line); counter-increment: p2; font-size: .9em; }
+.p2-steps li::before { content: counter(p2); display: inline-grid; place-items: center; width: 1.6em; height: 1.6em; margin-right: .5em; border-radius: 50%; background: var(--violet); color: #fff; font-size: .8em; font-weight: 800; }
+.p2-ops { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(10px, 1.4vw, 20px); }
+.p2-op { padding: clamp(14px, 1.8vw, 24px); border-radius: 16px; background: #fff; border: 1px solid var(--line); }
+.p2-eq { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; font-size: .9em; }
+.op { color: var(--muted); font-size: 1.2em; padding: 0 .15em; }
+.p2-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: .1em 1em; }
+.p2-head .eyebrow { flex-basis: 100%; margin-bottom: .3em; }
+.p2-head h2 { max-width: none; margin: 0; }
+.p2-year { color: var(--muted); font-size: .9em; }
+.p2-formula { display: flex; flex-wrap: wrap; align-items: center; gap: .35em; margin: .6em 0 .8em; font-size: clamp(15px, 1.4vw, 21px); }
+.p2-shots { display: grid; gap: clamp(8px, 1vw, 14px); }
+.p2-shots.n1 { grid-template-columns: 1fr; }
+.p2-shots.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.p2-shots.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.p2-shot { min-width: 0; margin: 0; }
+.p2-shot img { display: block; width: 100%; height: clamp(150px, 34vh, 340px); object-fit: cover; border-radius: 12px; background: #1f1530; }
+.p2-shots.n1 .p2-shot img { height: clamp(160px, 36vh, 360px); }
+.p2-shots.n3 .p2-shot img { height: clamp(120px, 28vh, 280px); }
+.p2-shot.ref img { opacity: .85; outline: 3px dashed #c9b4e6; outline-offset: -3px; }
+.p2-shot figcaption { margin-top: .3em; font-size: .72em; font-weight: 700; color: var(--muted); }
+.p2-kc { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(8px, 1.2vw, 16px); margin-top: clamp(8px, 1.2vw, 14px); }
+.p2-keep, .p2-change { padding: .7em 1em; border-radius: 12px; }
+.p2-keep { background: #fff; border: 1px solid var(--line); }
+.p2-change { background: var(--violet); color: #fff; }
+.p2-keep b, .p2-change b { display: block; font-size: .7em; letter-spacing: .08em; text-transform: uppercase; }
+.p2-keep b { color: var(--violet); }
+.p2-change b { color: #e3ccff; }
+.p2-keep p, .p2-change p { margin: .2em 0 0; font-size: .9em; }
+.p2-keep p { color: var(--ink); }
+.p2-note { margin: .7em 0 0; font-size: .7em; color: var(--muted); }
+.p2-note span { display: inline-block; margin-left: .4em; opacity: .85; }
+.p2-td-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: clamp(12px, 2vw, 28px); align-items: start; }
+.p2-td-text { display: grid; gap: 10px; }
+.p2-td-text .mini { margin: 0; }
+.p2-td-demo { border-radius: 16px; border: 1px solid var(--line); background: #f1f3ea; overflow: hidden; }
+.p2-td-demo svg { display: block; width: 100%; height: auto; }
+.p2-td-demo .road { stroke: #b8b3a6; stroke-width: 14; stroke-linecap: round; cursor: pointer; }
+.p2-td-demo .road:hover, .p2-td-demo .road:focus-visible { stroke: #a89fc0; outline: none; }
+.p2-td-demo .road.path { stroke: #cb344f; }
+.p2-td-demo .w { font: 700 14px ui-monospace, Menlo, monospace; fill: var(--ink); paint-order: stroke; stroke: #f1f3ea; stroke-width: 5px; pointer-events: none; }
+.p2-td-demo .tower { fill: var(--violet); pointer-events: none; }
+.p2-td-demo .node { fill: #fff; stroke: #9c87ba; stroke-width: 2.5; }
+.p2-td-demo .node.spawn { fill: #cb344f; stroke: #cb344f; }
+.p2-td-demo .node.base { fill: #23835a; stroke: #23835a; }
+.p2-td-demo .lbl { font: 700 13px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); pointer-events: none; }
+.p2-td-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: .6em .9em; background: #fff; border-top: 1px solid var(--line); font-size: .8em; }
+.p2-td-bar button { min-height: 34px; padding: 0 .9em; font-size: 14px; }
+.p2-template { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.p2-template div { min-height: 5.2em; padding: .8em 1em; border-radius: 14px; background: #fff; border: 2px dashed #c9b4e6; }
+.p2-template b { color: var(--violet); }
+.p2-checks { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 0 1em; padding: 0; list-style: none; }
+.p2-checks li { margin: 0; padding: .8em 1em .8em 2.6em; position: relative; border-radius: 12px; background: #fff; border: 1px solid var(--line); }
+.p2-checks li::before { content: "?"; position: absolute; left: .8em; top: .75em; display: grid; place-items: center; width: 1.3em; height: 1.3em; border-radius: 50%; background: var(--violet-soft); color: var(--violet); font-weight: 800; font-size: .9em; }
+@media (max-width: 850px) {
+  .p2-steps, .p2-template { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .p2-ops, .p2-td-layout { grid-template-columns: 1fr; }
+}
+@media (max-width: 560px) {
+  .p2-take, .p2-kc, .p2-checks, .p2-steps { grid-template-columns: 1fr; }
+  .p2-shot img, .p2-shots.n1 .p2-shot img, .p2-shots.n3 .p2-shot img { height: clamp(90px, 20vh, 180px); }
+  .p2-pipe { font-size: 14px; }
+}
+
+/* Схемы с шестерёнками */
+.gears-svg { display: block; width: 100%; height: auto; max-height: 48vh; margin: .2em 0 .9em; }
+.gears-svg.two { max-height: 58vh; }
+.gears-svg .stage { font: 700 13px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+.gbox rect { fill: #fff; stroke: var(--line); stroke-width: 2; }
+.gbox.ref rect { fill: var(--violet-soft); stroke: #c9b4e6; }
+.gbox.ref2 rect { fill: #fff1d9; stroke: #f2c98a; }
+.gbox.new rect { fill: #ffd23f; stroke: #e6b800; }
+.box-title { font: 800 22px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); }
+.box-sub { font: 700 14px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--muted); }
+.gear-body { fill: #fff; stroke: var(--violet); stroke-width: 3; }
+.gear.keep .gear-body, .mini.keep { fill: var(--violet-soft); stroke: var(--violet); stroke-width: 3; }
+.gear.keep2 .gear-body, .mini.keep2 { fill: #fff1d9; stroke: #b45309; stroke-width: 3; }
+.mini.xnew { fill: var(--violet); stroke: var(--violet); stroke-width: 3; }
+.gear.old .gear-body { fill: #eee; stroke: #b9b1c6; }
+.gear.new .gear-body { fill: var(--violet); stroke: var(--violet); }
+.gear-lbl { font: 700 13px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--ink); }
+.gear-lbl.side { font-size: 24px; font-weight: 800; }
+.gear.new .gear-lbl { fill: var(--violet); }
+.flow { fill: none; stroke: #c9b4e6; stroke-width: 3; }
+.flow.out2, .flow.in2 { stroke: #f2c98a; }
+.swap-arrow { fill: none; stroke: var(--violet); stroke-width: 3; }
+.cross path { stroke: #cb344f; stroke-width: 7; stroke-linecap: round; }
+@media (prefers-reduced-motion: no-preference) {
+  .slide.active .gears-svg .gbox, .slide.active .gears-svg .gear, .slide.active .gears-svg .cross, .slide.active .gears-svg .swap-arrow { animation: g-pop .5s var(--d, 0s) both cubic-bezier(.2,.75,.25,1); }
+  .slide.active .gears-svg .flow { stroke-dasharray: 400; animation: g-draw .6s var(--d, 0s) both ease-out; }
+  .slide.active .gears-svg .gear.old { animation: g-pop .5s var(--d, 0s) both, g-fade .5s calc(var(--d, 0s) + .7s) forwards; }
+  .slide.active .gears-svg .gear-body { animation: g-spin 8s linear infinite; transform-box: fill-box; transform-origin: center; }
+  .slide.active .gears-svg .gear.old .gear-body { animation: none; }
+}
+.gears-svg .gear.old { opacity: .35; }
+@keyframes g-pop { from { opacity: 0; } to { opacity: 1; } }
+@keyframes g-draw { from { stroke-dashoffset: 400; } to { stroke-dashoffset: 0; } }
+@keyframes g-fade { to { opacity: .35; } }
+@keyframes g-spin { to { rotate: 360deg; } }
+.shell rect { fill: rgba(96, 8, 196, .06); stroke: var(--violet); stroke-width: 3; stroke-dasharray: 10 7; }
+.shell-lbl { font: 800 14px "Geist", "Inter", "Segoe UI", sans-serif; fill: var(--violet); letter-spacing: .06em; text-transform: uppercase; }
+@media (prefers-reduced-motion: no-preference) { .slide.active .gears-svg .shell { animation: g-pop .6s var(--d, 0s) both; } }
+.gears-svg .gear.unused { opacity: .35; }
+.slide.active .gears-svg .gear.unused { animation: g-pop .5s var(--d, 0s) both, g-fade .5s calc(var(--d, 0s) + 1.6s) forwards; }
+
+/* ===== Game Mixing: сцена внутри слайда, без собственной рамки и фона ===== */
+.mix-controls { display: flex; gap: 6px; }
+.mix-controls button { min-width: 44px; min-height: 40px; font-size: 20px; }
+.mix-stage { --art-h: clamp(150px, 33vh, 380px); --stage-h: clamp(380px, 68vh, 760px); position: relative; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; height: var(--stage-h); }
+.mix-slot { position: relative; z-index: 2; }
+.mix-card { position: relative; z-index: 1; margin: 0; text-align: center; }
+.mix-art { position: relative; display: grid; place-items: center; height: var(--art-h); aspect-ratio: 2 / 3; border-radius: 14px; background: #fff center / contain no-repeat; box-shadow: 0 14px 30px -14px rgba(33, 21, 51, .55); border: 4px solid #fff; font-size: clamp(44px, 6vw, 84px); }
+.mix-card figcaption { max-width: clamp(140px, 17vw, 240px); margin: .5em auto 0; font-weight: 800; font-size: clamp(14px, 1.3vw, 20px); line-height: 1.15; opacity: 0; }
+.mix-plus { z-index: 2; font-size: clamp(48px, 6vw, 96px); font-weight: 900; color: var(--violet); }
+/* Руки есть с самого начала, пальцы смотрят к краю слайда; обложка ложится на ладонь. */
+.mix-hand { position: absolute; z-index: 0; left: 50%; top: calc(var(--art-h) / 2 + 4px); margin: -.5em 0 0 -.5em; width: 1em; height: 1em; font-size: calc(var(--art-h) * var(--hand-k, 1.75)); line-height: 1; text-align: center; pointer-events: none; filter: drop-shadow(0 10px 14px rgba(33, 21, 51, .25)); }
+.left .mix-hand { translate: var(--hand-x, -.12em) var(--hand-y, .02em); transform: rotate(-90deg); }
+.right .mix-hand { translate: calc(var(--hand-x, -.12em) * -1) var(--hand-y, .02em); transform: rotate(-90deg) scaleY(-1); }
+.mix-pray { position: absolute; z-index: 5; left: 50%; top: 50%; margin: -.5em 0 0 -.5em; width: 1em; height: 1em; font-size: calc(var(--art-h) * 1.9); line-height: 1; text-align: center; opacity: 0; }
+.mix-hand img, .mix-pray img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.mix-pray.l { clip-path: inset(0 50% 0 0); }
+.mix-pray.r { clip-path: inset(0 0 0 50%); }
+.mix-result { position: absolute; inset: 0; z-index: 4; display: grid; place-items: center; pointer-events: none; opacity: 0; }
+.mix-card.big .mix-art { height: calc(var(--art-h) * 1.25); border-color: #ffd23f; box-shadow: 0 0 0 6px rgba(255, 210, 63, .45), 0 24px 60px -20px rgba(64, 8, 140, .8); }
+.mix-card.big figcaption { max-width: none; font-size: clamp(18px, 2vw, 30px); color: var(--violet); }
+.mix-rays { position: absolute; width: 130%; aspect-ratio: 1; border-radius: 50%; background: repeating-conic-gradient(rgba(255, 210, 63, .5) 0 10deg, transparent 10deg 20deg); mask: radial-gradient(circle, #000 20%, transparent 58%); z-index: -1; pointer-events: none; }
+.mix-swirl { position: absolute; z-index: 1; width: min(46%, 56vh); aspect-ratio: 1; border-radius: 50%; background: conic-gradient(#ff7ac0, #ffd23f, #7ad7ff, #a98bff, #ff7ac0); filter: blur(16px); opacity: 0; }
+.mix-flash { position: absolute; z-index: 3; width: 30%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, #fff 0 40%, rgba(255, 255, 255, 0) 70%); opacity: 0; }
+/* «Mazetara, mazetara, nani iro naru kana?» — слова появляются по одному */
+.mix-word { position: absolute; z-index: 6; inset: 0; font-size: clamp(44px, 7vw, 124px); font-weight: 900; line-height: 1; letter-spacing: -.02em; filter: drop-shadow(0 5px 0 rgba(64, 8, 140, .28)); pointer-events: none; }
+/* Слово вылетает из центра (из сложенных ладоней) вверх, следующее сменяет предыдущее */
+.mix-word span { position: absolute; left: 50%; top: 50%; translate: -50% -50%; white-space: nowrap; background: linear-gradient(90deg, #ff5fa8, #ffb300, #36c1ff, #8a5cff); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-stroke: 2px #fff; opacity: 0; }
+.mix-foot { position: relative; z-index: 7; display: flex; align-items: center; gap: 14px; }
+.mix-dots { display: flex; gap: 6px; }
+.mix-dots i { width: 9px; height: 9px; border-radius: 50%; background: var(--line); }
+.mix-dots i.on { background: var(--violet); }
+
+/* Сценарий: картинка → название → вторая игра → ручки держат → половинки 🙏 сводят игры → трутся на «Mazetara mazetara» и быстрее на «nani iro naru kana» (слова вылетают по одному) → результат → название */
+.mix-stage.play .left .mix-card { animation: mx-pop .55s 0s both cubic-bezier(.3, 1.6, .5, 1), mx-bob .45s .6s 4 alternate ease-in-out, mx-wobble .3s 3.9s 4 alternate ease-in-out; }
+.mix-stage.play .left .mix-card figcaption { animation: mx-show .4s .7s forwards; }
+.mix-stage.play .mix-plus { animation: mx-pop .4s 1.3s both cubic-bezier(.3, 1.6, .5, 1), mx-out .3s 3.6s forwards; }
+.mix-stage.play .right .mix-card { animation: mx-pop .55s 1.4s both cubic-bezier(.3, 1.6, .5, 1), mx-bob .45s 2s 2 alternate-reverse ease-in-out, mx-wobble .3s 3.9s 4 alternate-reverse ease-in-out; }
+.mix-stage.play .right .mix-card figcaption { animation: mx-show .4s 2.1s forwards; }
+.mix-stage.play .left .mix-hand { animation: mx-out .3s 3.6s forwards; }
+.mix-stage.play .right .mix-hand { animation: mx-out .3s 3.6s forwards; }
+.mix-stage.play .mix-pray.l { animation: mx-show .3s 3.6s forwards, mx-pray-l 1.1s 3.9s both cubic-bezier(.6, 0, .4, 1), mx-rub-l .217s 5.0s 6 alternate ease-in-out, mx-rub-l .07s 6.3s 24 alternate ease-in-out, mx-out .3s 8.0s forwards; }
+.mix-stage.play .mix-pray.r { animation: mx-show .3s 3.6s forwards, mx-pray-r 1.1s 3.9s both cubic-bezier(.6, 0, .4, 1), mx-rub-r .217s 5.0s 6 alternate ease-in-out, mx-rub-r .07s 6.3s 24 alternate ease-in-out, mx-out .3s 8.0s forwards; }
+.mix-stage.play .left { animation: mx-in 1.1s 3.9s forwards cubic-bezier(.6, 0, .4, 1), mx-out .25s 4.95s forwards; }
+.mix-stage.play .right { animation: mx-in 1.1s 3.9s forwards cubic-bezier(.6, 0, .4, 1), mx-out .25s 4.95s forwards; }
+.mix-stage.play .mix-swirl { animation: mx-swirl 1.6s 3.9s forwards linear, mx-out .4s 8.0s forwards; }
+.mix-stage.play .mix-flash { animation: mx-flash .7s 4.95s forwards ease-out; }
+.mix-stage.play .mix-word span { animation: mx-wfly .4s var(--d) both cubic-bezier(.2, 1.4, .5, 1), mx-wgone .18s var(--e) forwards ease-in; }
+.mix-stage.play .mix-result { animation: mx-show .01s 8.1s forwards; }
+.mix-stage.play .mix-result .mix-card { animation: mx-pop .7s 8.1s both cubic-bezier(.3, 1.7, .5, 1); }
+.mix-stage.play .mix-result .mix-card figcaption { animation: mx-show .5s 8.8s forwards; }
+.mix-stage.play .mix-rays { animation: mx-spin 12s 8.1s infinite linear; }
+@keyframes mx-pop { from { scale: 0; opacity: 0; } to { scale: 1; opacity: 1; } }
+@keyframes mx-bob { from { translate: 0 0; } to { translate: 0 -16px; } }
+@keyframes mx-wobble { from { rotate: -8deg; } to { rotate: 8deg; } }
+@keyframes mx-pray-l { from { translate: var(--pl, -30vw) 0; } to { translate: 0 0; } }
+@keyframes mx-pray-r { from { translate: var(--pr, 30vw) 0; } to { translate: 0 0; } }
+@keyframes mx-rub-l { from { translate: 0 -.03em; } to { translate: 0 .03em; } }
+@keyframes mx-rub-r { from { translate: 0 .03em; } to { translate: 0 -.03em; } }
+@keyframes mx-in { to { translate: var(--dx, 0) 0; scale: .55; } }
+@keyframes mx-out { to { opacity: 0; } }
+@keyframes mx-show { to { opacity: 1; } }
+@keyframes mx-swirl { 0% { opacity: 0; scale: .2; rotate: 0deg; } 40% { opacity: .9; } 100% { opacity: .95; scale: 1.1; rotate: 540deg; } }
+@keyframes mx-flash { 0% { opacity: 1; scale: .3; } 100% { opacity: 0; scale: 4; } }
+@keyframes mx-wfly { from { opacity: 0; scale: .15; translate: -50% -50%; } to { opacity: 1; scale: 1; translate: -50% calc(-50% - var(--stage-h) / 2 + .55em); } }
+@keyframes mx-wgone { to { opacity: 0; scale: 1.3; } }
+@keyframes mx-spin { to { rotate: 360deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .mix-stage.play * { animation: none !important; }
+  .mix-stage.play .mix-result, .mix-stage.play .mix-result figcaption { opacity: 1; animation: none; }
+  .mix-stage.play .left, .mix-stage.play .right, .mix-stage.play .mix-plus { opacity: .2; }
+  .mix-hand, .mix-word, .mix-pray { display: none; }
+}
+@media (max-width: 560px) {
+  .mix-stage { --art-h: 25vw; --stage-h: 52vh; }
+  .mix-card.big .mix-art { height: auto; width: 40vw; }
+  .mix-card figcaption { max-width: 32vw; font-size: 13px; }
+  .mix-pray { font-size: 26vw; }
+}
 </style></head><body><header class="brand"><a href="index.html" title="К шпаргалке" aria-label="Университет ИТМО — вернуться к шпаргалке"><img src="assets/itmo-white.png" alt="" width="1040" height="410"></a></header><span class="slide-number" id="slide-number" aria-live="polite">1/1</span><main class="deck" id="deck">
 
 <!-- 01 -->
@@ -610,7 +814,98 @@ body:has(.final.active) .brand img { filter: none; }
   <ul class="plan-row"><li>Аудитория</li><li>Желаемый опыт</li><li>Проверяемая гипотеза</li></ul>
 </section>
 
-<!-- 10 -->
+<!-- 10 Как создать фан -->
+<section class="slide p2-open">
+  <div class="eyebrow">Конструктор игр</div>
+  <h2>Как создать фан?</h2>
+  <p class="statement">А зачем создавать, если можно взять у других?</p>
+  <div class="p2-take">
+    <div class="p2-yes"><b>Берём</b><p>Принципы игрового дизайна: механики, связи между ними, источник фана.</p></div>
+    <div class="p2-no"><b>Не берём</b><p>Чужие ассеты, код, персонажей и уровни.</p></div>
+  </div>
+  <p class="mini" style="margin-top:1em">Изобретать новый жанр не обязательно.</p>
+</section>
+
+<!-- 11 Разбери. Замени. Собери. -->
+<section class="slide p2-build">
+  <div class="eyebrow">Метод</div>
+  <h2>Разбери. Замени. Собери.</h2>
+  <svg class="gears-svg" viewBox="0 0 900 380" role="img" aria-label="Игра раскладывается на три механики основного цикла A, B и C. Механику C заменяют новой механикой X и собирают новую игру из A, B и X">
+<defs><marker id="p2arr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a98bd6"/></marker></defs>
+<text x="450" y="24" text-anchor="middle" class="stage">основной игровой цикл</text>
+<g class="gbox ref" style="--d:0s"><rect x="30" y="130" width="170" height="120" rx="18"/><text x="115.0" y="186.0" text-anchor="middle" class="box-title">Игра</text><text x="115.0" y="210.0" text-anchor="middle" class="box-sub">референс</text></g>
+<path class="flow out" d="M200 190 C 290.0 190, 290.0 80, 380 80" style="--d:0.3s" marker-end="url(#p2arr)"/><path class="flow out" d="M200 190 C 290.0 190, 290.0 190, 380 190" style="--d:0.4s" marker-end="url(#p2arr)"/><path class="flow out" d="M200 190 C 290.0 190, 290.0 300, 380 300" style="--d:0.5s" marker-end="url(#p2arr)"/>
+<g class="gear keep" transform="translate(430 80)" style="--d:0.7s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text y="58" text-anchor="middle" class="gear-lbl">Механика A</text></g><g class="gear keep" transform="translate(430 190)" style="--d:0.85s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text y="58" text-anchor="middle" class="gear-lbl">Механика B</text></g><g class="gear old" transform="translate(430 300)" style="--d:1.0s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text y="58" text-anchor="middle" class="gear-lbl">Механика C</text></g>
+<g class="cross" transform="translate(430 300)" style="--d:1.6s"><path d="M-30 -30 L30 30 M30 -30 L-30 30"/></g>
+<g class="gear new" transform="translate(530 300)" style="--d:2.0s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text y="58" text-anchor="middle" class="gear-lbl">Механика X</text></g>
+<path class="swap-arrow" d="M470 300 L488 300" style="--d:2.0s" marker-end="url(#p2arr)"/>
+<path class="flow in" d="M470 80 C 580.0 80, 580.0 190, 690 190" style="--d:2.6s" marker-end="url(#p2arr)"/><path class="flow in" d="M470 190 C 580.0 190, 580.0 190, 690 190" style="--d:2.7s" marker-end="url(#p2arr)"/><path class="flow in" d="M570 300 C 630.0 300, 630.0 190, 690 190" style="--d:2.8s" marker-end="url(#p2arr)"/>
+<g class="shell" style="--d:3.8s"><rect x="682" y="92" width="206" height="176" rx="26"/><text x="785" y="113" text-anchor="middle" class="shell-lbl">Новый сеттинг</text></g><g class="gbox new" style="--d:3.1s"><rect x="700" y="130" width="170" height="120" rx="18"/><text x="785.0" y="186.0" text-anchor="middle" class="box-title">Новая игра</text><text x="785.0" y="210.0" text-anchor="middle" class="box-sub">A + B + X</text></g>
+</svg>
+  <ol class="p2-steps">
+    <li>Выберите интересную игру.</li>
+    <li>Разберите её на механики основного цикла.</li>
+    <li>Найдите источник фана.</li>
+    <li>Замените одну механику.</li>
+    <li>Соберите новую игру.</li>
+    <li>Проверьте фан прототипом.</li>
+  </ol>
+</section>
+
+<!-- 12 Три операции -->
+<section class="slide p2-build">
+  <div class="eyebrow">Комбинирование</div>
+  <h2>Скрестить две игры</h2>
+  <svg class="gears-svg two" viewBox="0 0 900 550" role="img" aria-label="Две игры раскладываются на механики: A, B, C и D, E, F. В каждой одну механику изменяют: C становится X, F становится Y. В новую игру идут обе изменённые механики и часть остальных: A, X, D и Y"><defs><marker id="p2arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 10 5 0 10z" fill="#a98bd6"/></marker></defs><g class="gbox ref" style="--d:0s"><rect x="10" y="80" width="160" height="110" rx="18"/><text x="90.0" y="143.0" text-anchor="middle" class="box-title">Игра 1</text></g><g class="gbox ref2" style="--d:0s"><rect x="10" y="360" width="160" height="110" rx="18"/><text x="90.0" y="423.0" text-anchor="middle" class="box-title">Игра 2</text></g><path class="flow out" d="M170 135 C 235.0 135, 235.0 50, 300 50" style="--d:0.3s" marker-end="url(#p2arr2)"/><path class="flow out" d="M170 135 C 235.0 135, 235.0 135, 300 135" style="--d:0.35s" marker-end="url(#p2arr2)"/><path class="flow out" d="M170 135 C 235.0 135, 235.0 220, 300 220" style="--d:0.4s" marker-end="url(#p2arr2)"/><path class="flow out2" d="M170 415 C 235.0 415, 235.0 330, 300 330" style="--d:0.3s" marker-end="url(#p2arr2)"/><path class="flow out2" d="M170 415 C 235.0 415, 235.0 415, 300 415" style="--d:0.35s" marker-end="url(#p2arr2)"/><path class="flow out2" d="M170 415 C 235.0 415, 235.0 500, 300 500" style="--d:0.4s" marker-end="url(#p2arr2)"/><g class="gear keep" transform="translate(340 50) scale(.8)" style="--d:0.6s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">A</text></g><g class="gear keep unused" transform="translate(340 135) scale(.8)" style="--d:0.7s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">B</text></g><g class="gear old" transform="translate(340 220) scale(.8)" style="--d:0.8s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">C</text></g><g class="gear keep2" transform="translate(340 330) scale(.8)" style="--d:0.6s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">D</text></g><g class="gear keep2 unused" transform="translate(340 415) scale(.8)" style="--d:0.7s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">E</text></g><g class="gear old" transform="translate(340 500) scale(.8)" style="--d:0.8s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">F</text></g><g class="cross" transform="translate(340 220) scale(.8)" style="--d:1.4s"><path d="M-30 -30 L30 30 M30 -30 L-30 30"/></g><g class="cross" transform="translate(340 500) scale(.8)" style="--d:1.5s"><path d="M-30 -30 L30 30 M30 -30 L-30 30"/></g><path class="swap-arrow" d="M390 220 L414 220" style="--d:1.9s" marker-end="url(#p2arr2)"/><path class="swap-arrow" d="M390 500 L414 500" style="--d:1.9s" marker-end="url(#p2arr2)"/><g class="gear new" transform="translate(450 220) scale(.8)" style="--d:1.9s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">X</text></g><g class="gear new" transform="translate(450 500) scale(.8)" style="--d:2.0s"><path class="gear-body" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/><text x="48" y="8" class="gear-lbl side">Y</text></g><path class="flow in" d="M402 50 C 533.5 50, 533.5 275, 665 275" style="--d:2.5s" marker-end="url(#p2arr2)"/><path class="flow in" d="M512 220 C 588.5 220, 588.5 275, 665 275" style="--d:2.66s" marker-end="url(#p2arr2)"/><path class="flow in2" d="M402 330 C 533.5 330, 533.5 275, 665 275" style="--d:2.74s" marker-end="url(#p2arr2)"/><path class="flow in2" d="M512 500 C 588.5 500, 588.5 275, 665 275" style="--d:2.9s" marker-end="url(#p2arr2)"/><g class="gbox new" style="--d:3.1s"><rect x="675" y="150" width="215" height="250" rx="20"/><text x="782" y="188" text-anchor="middle" class="box-title">Новая игра</text><g transform="translate(752 235) scale(.36)"><path class="mini keep" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/></g><g transform="translate(812 235) scale(.36)"><path class="mini xnew" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/></g><g transform="translate(752 320) scale(.36)"><path class="mini keep2" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/></g><g transform="translate(812 320) scale(.36)"><path class="mini xnew" d="M0.0 -25.8 L6.6 -33.3 L13.0 -31.4 L14.4 -21.5 L18.3 -18.3 L28.3 -18.9 L31.4 -13.0 L25.3 -5.0 L25.8 0.0 L33.3 6.6 L31.4 13.0 L21.5 14.4 L18.3 18.3 L18.9 28.3 L13.0 31.4 L5.0 25.3 L0.0 25.8 L-6.6 33.3 L-13.0 31.4 L-14.4 21.5 L-18.3 18.3 L-28.3 18.9 L-31.4 13.0 L-25.3 5.0 L-25.8 0.0 L-33.3 -6.6 L-31.4 -13.0 L-21.5 -14.4 L-18.3 -18.3 L-18.9 -28.3 L-13.0 -31.4 L-5.0 -25.3 Z M11.6 0 A11.6 11.6 0 1 0 -11.6 0 A11.6 11.6 0 1 0 11.6 0 Z" fill-rule="evenodd"/></g><text x="782" y="283" text-anchor="middle" class="box-sub">A · X</text><text x="782" y="368" text-anchor="middle" class="box-sub">D · Y</text></g></svg>
+  <p class="thesis">Из каждой игры одну механику меняем. В новую игру идут все изменённые механики, но не все остальные. Механики связаны: остальные придётся перебалансировать.</p>
+</section>
+
+<!-- 13 Game Mixing -->
+<section class="slide mix-slide" id="game-mixing">
+  <h2 class="visually-hidden">Game Mixing: а что будет, если смешать две игры?</h2>
+  <div class="mix-stage" aria-live="polite">
+    <div class="mix-swirl" aria-hidden="true"></div>
+    <div class="mix-slot left"><span class="mix-hand" aria-hidden="true"><img src="assets/mixing/hand.webp" alt=""></span><figure class="mix-card"><div class="mix-art"><span class="mix-icon"></span></div><figcaption></figcaption></figure></div>
+    <span class="mix-plus" aria-hidden="true">+</span>
+    <div class="mix-slot right"><span class="mix-hand" aria-hidden="true"><img src="assets/mixing/hand.webp" alt=""></span><figure class="mix-card"><div class="mix-art"><span class="mix-icon"></span></div><figcaption></figcaption></figure></div>
+    <span class="mix-pray l" aria-hidden="true"><img src="assets/mixing/pray.webp" alt=""></span>
+    <span class="mix-pray r" aria-hidden="true"><img src="assets/mixing/pray.webp" alt=""></span>
+    <div class="mix-flash" aria-hidden="true"></div>
+    <div class="mix-word" aria-hidden="true"><span style="--d: 5.0s; --e: 5.65s">Mazetara</span><span style="--d: 5.65s; --e: 6.3s">mazetara</span><span style="--d: 6.3s; --e: 6.7s">nani</span><span style="--d: 6.7s; --e: 7.1s">iro</span><span style="--d: 7.1s; --e: 7.5s">naru</span><span style="--d: 7.5s; --e: 8.0s">kana</span></div>
+    <div class="mix-result"><div class="mix-rays" aria-hidden="true"></div><figure class="mix-card big"><div class="mix-art"><span class="mix-icon"></span></div><figcaption></figcaption></figure></div>
+  </div>
+  <div class="mix-foot">
+    <div class="mix-controls" role="group" aria-label="Комбинации игр">
+      <button type="button" data-mix="prev" aria-label="Предыдущая комбинация">‹</button>
+      <button type="button" data-mix="replay" aria-label="Повторить смешивание">↻</button>
+      <button type="button" data-mix="next" aria-label="Следующая комбинация">›</button>
+    </div>
+    <span class="mix-dots" aria-hidden="true"></span>
+  </div>
+</section>
+
+<!-- 14 Измените одну механику -->
+<section class="slide">
+  <div class="eyebrow">Попробуйте сами</div>
+  <h2>Измените одну механику</h2>
+  <p class="lead">Выберите игру-референс, запишите её цикл, 4–6 механик и источник фана. Замените одну механику своим алгоритмом.</p>
+  <div class="p2-template"><div><b>Референс</b><span></span></div><div><b>Источник фана</b><span></span></div><div><b>Что сохраняю</b><span></span></div><div><b>Что меняю</b><span></span></div><div><b>Роль алгоритма</b><span></span></div><div><b>Что проверяю</b><span></span></div></div>
+</section>
+
+<!-- 15 Не сломали ли мы фан? -->
+<section class="slide">
+  <div class="eyebrow">Проверка</div>
+  <h2>Не сломали ли мы фан?</h2>
+  <ul class="p2-checks">
+    <li>Остались ли интересные решения, темп и основной цикл?</li>
+    <li>Захочет ли игрок повторить попытку?</li>
+    <li>Стал ли алгоритм естественным способом достичь цели?</li>
+    <li>Не потерялась ли учебная часть?</li>
+  </ul>
+  <p class="thesis">Заимствованный фан — не гарантия, а гипотеза с хорошей отправной точкой. Проверьте её прототипом, как во встрече 2.</p>
+</section>
+
+<!-- 16 -->
 <section class="slide final">
   <div class="eyebrow" style="color:#e3ccff">Финал</div>
   <h2 class="question">А вы сами стали бы играть в свою игру после тяжёлого дня?</h2>
@@ -618,7 +913,7 @@ body:has(.final.active) .brand img { filter: none; }
   <p class="principle">Не превращайте учебную задачу в игру. Создайте игру, в которой решение учебной задачи — естественный путь к цели игрока.</p>
 </section>
 
-</main><nav class="controls" aria-label="Управление слайдами"><button id="prev" aria-label="Предыдущий слайд">←</button><button id="next" aria-label="Следующий слайд">→</button></nav><script>
+</main><script src="data/game-mixing.js?v=2026-12-04.2"></script><nav class="controls" aria-label="Управление слайдами"><button id="prev" aria-label="Предыдущий слайд">←</button><button id="next" aria-label="Следующий слайд">→</button></nav><script>
 /* ---------- Демо: сеттинг против правил ---------- */
 (function () {
   const root = document.getElementById('route-demo');
@@ -678,6 +973,69 @@ body:has(.final.active) .brand img { filter: none; }
   render();
 })();
 
+/* ---------- Game Mixing: смешивание двух игр ---------- */
+(function () {
+  const slide = document.getElementById('game-mixing');
+  const mixes = window.GAME_MIXES || [];
+  if (!slide || !mixes.length) return;
+  const stage = slide.querySelector('.mix-stage');
+  const dots = slide.querySelector('.mix-dots');
+  dots.innerHTML = mixes.map(() => '<i></i>').join('');
+  mixes.forEach(m => [m.a, m.b, m.result].forEach(g => { if (g.img) { const im = new Image(); im.src = g.img; } }));
+  let index = 0;
+  function fill(card, game) {
+    const art = card.querySelector('.mix-art');
+    art.style.backgroundImage = game.img ? `url("${game.img}")` : 'none';
+    const icon = art.querySelector('.mix-icon');
+    icon.textContent = game.img ? '' : (game.icon || '');
+    art.setAttribute('role', 'img');
+    art.setAttribute('aria-label', game.img ? `Обложка: ${game.title}` : game.title);
+    card.querySelector('figcaption').textContent = game.title;
+  }
+  function measure() {
+    // Куда ехать обложкам и откуда стартуют половинки 🙏 — от центра сцены.
+    // Слайд масштабируется (--slide-scale): экранные пиксели переводим в пиксели слайда.
+    const st = stage.getBoundingClientRect();
+    const k = st.width / stage.offsetWidth || 1;
+    const cx = st.left + st.width / 2;
+    stage.querySelectorAll('.mix-slot').forEach(slot => {
+      const art = slot.querySelector('.mix-art').getBoundingClientRect();
+      const c = art.left + art.width / 2;
+      slot.style.setProperty('--dx', `${(cx - c) / k}px`);
+      // Половинка встаёт вплотную к внешнему краю обложки: её «шов» (центр глифа) — на краю.
+      const outer = slot.classList.contains('left') ? art.left - cx : art.right - cx;
+      stage.style.setProperty(slot.classList.contains('left') ? '--pl' : '--pr', `${outer / k}px`);
+    });
+  }
+  function play(n) {
+    index = Math.max(0, Math.min(mixes.length - 1, n));
+    const m = mixes[index];
+    fill(slide.querySelector('.left .mix-card'), m.a);
+    fill(slide.querySelector('.right .mix-card'), m.b);
+    fill(slide.querySelector('.mix-result .mix-card'), m.result);
+    [...dots.children].forEach((d, k) => d.classList.toggle('on', k === index));
+    stage.classList.remove('play');
+    void stage.offsetWidth; // перезапуск CSS-анимаций
+    measure();
+    stage.classList.add('play');
+  }
+  function stop() { stage.classList.remove('play'); }
+  slide.querySelector('[data-mix="prev"]').onclick = () => play(index - 1);
+  slide.querySelector('[data-mix="next"]').onclick = () => play(index + 1);
+  slide.querySelector('[data-mix="replay"]').onclick = () => play(index);
+  // Стрелка презентации сначала листает комбинации, после последней — следующий слайд.
+  slide.mixAdvance = () => { if (index < mixes.length - 1) { play(index + 1); return true; } return false; };
+  let wasActive = false;
+  const sync = () => {
+    const active = slide.classList.contains('active');
+    if (active === wasActive) return;
+    wasActive = active;
+    if (active) play(0); else stop();
+  };
+  new MutationObserver(sync).observe(slide, { attributes: true, attributeFilter: ['class'] });
+  sync();
+})();
+
 /* ---------- Навигация по слайдам (как в первой лекции) ---------- */
 const slides = [...document.querySelectorAll('.slide')];
 const deck = document.getElementById('deck');
@@ -720,6 +1078,7 @@ function show(n) {
 
 function advance(repeat = false) {
   const slide = slides[i];
+  if (slide.mixAdvance && !repeat && slide.mixAdvance()) return;
   if (slide.dataset.stepReveal && !slide.classList.contains('step-revealed')) {
     if (repeat) return;
     slide.classList.add('step-revealed');
