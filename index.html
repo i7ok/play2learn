@@ -202,6 +202,13 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .links { display: flex; flex-wrap: wrap; gap: .4em 1.2em; }
 .links a { color: var(--violet); font-weight: 650; text-underline-offset: .18em; }
 .pending { color: var(--muted); font-style: italic; }
+.release-scores { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: .9em; }
+.release-scores caption { margin-bottom: 8px; text-align: left; font-weight: 700; }
+.release-scores th, .release-scores td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+.release-scores th[scope="row"] { font-weight: 500; }
+.release-scores td:last-child, .release-scores thead th:last-child { text-align: right; }
+.release-scores small { display: block; margin-top: 4px; color: var(--muted); font-weight: 400; }
+.release-scores tfoot { font-weight: 700; }
 
 /* Отметка «готово» в пунктах проекта */
 .facts > li.done::before { content: "✓"; background: #dcf3e3; color: #1d8a4a; }
@@ -523,7 +530,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-03.3"></script>
+<script src="students/projects.js?v=2026-12-06.1"></script>
 <script src="data/faq.js?v=2026-12-03.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -659,12 +666,48 @@ function projectFact(project, key) {
       return design
         ? el('div', { className: 'links' },
             link(`${design.label} (PDF)`, design.view),
-            design.page ? link('Веб-версия', design.page) : null)
+            design.page ? link(design.pageLabel || 'Веб-версия', design.page) : null,
+            project.repository ? link('Репозиторий', project.repository) : null)
         : el('span', { className: 'pending', textContent: 'Пока нет' });
     }
     case 'browserGame': return maybeLink('Играть', project.browserGame);
-    case 'release': return maybeLink('Страница релиза', project.release);
+    case 'release': return el('div', {}, maybeLink('Страница релиза', project.release), releaseScores(project.scores));
   }
+}
+
+const RELEASE_CRITERIA = [
+  { key: 'gameplay', title: 'Полноценный геймплей', max: 3,
+    description: '1 балл за каждые 10 минут, до 3 баллов за 30 минут. Содержательный игровой процесс без искусственного растягивания одной задачи.' },
+  { key: 'algorithms', title: 'Два алгоритма в игровых механиках', max: 1,
+    description: 'Алгоритмы должны быть частью игрового процесса.' },
+  { key: 'connection', title: 'Функциональная взаимосвязь алгоритмов', max: 1,
+    description: 'Результаты одного алгоритма влияют на условия, параметры или результаты другого.' },
+  { key: 'completion', title: 'Завершённость игрового продукта', max: 1,
+    description: 'Главное меню, понятное обучение, полноценный игровой цикл, возможность завершить сессию и отсутствие критических багов.' },
+];
+
+function releaseScores(scores, assignmentOnly = false) {
+  const earned = criterion => {
+    const value = scores?.[criterion.key];
+    return Number.isInteger(value) && value >= 0 && value <= criterion.max ? value : null;
+  };
+  const values = RELEASE_CRITERIA.map(earned);
+  const total = values.every(value => value !== null) ? values.reduce((sum, value) => sum + value, 0) : null;
+  return el('table', { className: 'release-scores' },
+    el('caption', { textContent: 'Баллы за игровой проект' }),
+    el('thead', {}, el('tr', {},
+      el('th', { scope: 'col', textContent: 'Критерий' }),
+      el('th', { scope: 'col', textContent: 'Макс.' }),
+      assignmentOnly ? null : el('th', { scope: 'col', textContent: 'Получено' }))),
+    el('tbody', {}, ...RELEASE_CRITERIA.map(criterion => el('tr', {},
+      el('th', { scope: 'row' }, criterion.title),
+      el('td', { textContent: String(criterion.max) }),
+      assignmentOnly ? null : el('td', { textContent: earned(criterion) === null ? 'Не оценено' : String(earned(criterion)) })))),
+    el('tfoot', {}, el('tr', {},
+      el('th', { scope: 'row', textContent: 'Итого до штрафов' }),
+      el('td', { textContent: '6' }),
+      assignmentOnly ? null : el('td', { textContent: total === null ? 'Не оценено' : String(total) }))),
+  );
 }
 
 function openProject(project) {
@@ -705,7 +748,7 @@ function openAssignment() {
     el('div', { className: 'sheet' },
       ...sheetHead(assignment.title, assignment.tagline),
       el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) =>
-        fact(title, false, ...assignmentItem(assignment.items[key])))),
+        fact(title, false, ...assignmentItem(assignment.items[key]), key === 'release' ? releaseScores(null, true) : null))),
     ),
   );
 }

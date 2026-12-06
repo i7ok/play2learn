@@ -3,6 +3,8 @@
 // Новый проект: папка students/<id>/ с cover-картинкой и ГДД в PDF + объект в этом массиве.
 // Пустая ссылка (null) показывается как «пока нет».
 // browserGame и release — строка с адресом или { label, url }, если нужна своя подпись.
+// Оценка релиза: scores: { gameplay: 0..3, algorithms: 0..1, connection: 0..1, completion: 0..1 }.
+// Указывайте целые баллы после проверки; пропущенное поле означает «Не оценено», 0 — оценено в ноль.
 window.PROJECTS = [
   {
     id: 'teplitsa',
@@ -146,6 +148,42 @@ window.PROJECTS = [
       view: 'students/nochnaya-smena/nochnaya-smena-gdd-v0.1.pdf',
     },
     browserGame: { label: '«Последний рейс» — играть', url: 'https://leonardower.github.io/itmo_mo_project-5sem__2026/mini-game/' },
+    release: null,
+    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+  },
+  {
+    id: 'eden-lost-islands',
+    title: 'EDEN: Lost Islands',
+    tagline: 'Уютная стратегия-головоломка: оживляем затерянные острова, скрещиваем варианты экосистемы и вызываем ветер перемен, чтобы вернуть растения и животных.',
+    cover: 'students/eden-lost-islands/cover.png',
+    coverAlt: 'Художественный концепт игрового экрана EDEN: остров с растениями и духом природы; основная игра ещё не реализована',
+    authors: [
+      'Блинова Полина Вячеславовна, К3339',
+      'Трусова Светлана Викторовна, K3340',
+    ],
+    algorithms: ['Генетический алгоритм', 'Имитация отжига'],
+    mechanics: [
+      {
+        rule: 'Генетический алгоритм',
+        text: 'Коллекция ростков хранит варианты острова. Игрок выбирает двух родителей и части карт для скрещивания; мутация случайно меняет один организм. Новый вариант можно применить или сохранить в коллекции, а нарушения ограничений исправляются с подсветкой изменений.',
+      },
+      {
+        rule: 'Отжиг',
+        text: 'Игрок выбирает участок, защищённые растения и силу ветра. Ветер предлагает небольшие изменения карты: сильный иногда принимает ухудшения, мягкий делает это реже. По мере затихания ветра изменения становятся осторожнее; лучший допустимый вариант сохраняется.',
+      },
+      {
+        rule: 'Связь методов',
+        text: 'Скрещивание создаёт карту, ветер улучшает её, а лучший результат возвращается в коллекцию ростков для нового скрещивания. Оба метода помогают создавать места обитания при ограниченных ресурсах. Механики описаны в мини-GDD и запланированы для основной игры.',
+      },
+    ],
+    design: {
+      label: 'Мини-GDD',
+      view: 'students/eden-lost-islands/eden-lost-islands-gdd.pdf',
+      pageLabel: 'Оригинал в Google Drive',
+      page: 'https://drive.google.com/file/d/1Dx9imbroxPFknE9YYHvjNsDpF73H0fxe/view?usp=sharing',
+    },
+    repository: 'https://github.com/blinovapolina/eden-lost-islands',
+    browserGame: { label: '«Пинг понг» — играть', url: 'https://blinovapolina.github.io/eden-lost-islands/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
   },
