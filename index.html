@@ -202,6 +202,7 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .links { display: flex; flex-wrap: wrap; gap: .4em 1.2em; }
 .links a { color: var(--violet); font-weight: 650; text-underline-offset: .18em; }
 .pending { color: var(--muted); font-style: italic; }
+.design-note { margin: .35em 0 0; }
 .release-scores { width: 100%; margin-top: 16px; border-collapse: collapse; font-size: .9em; }
 .release-scores caption { margin-bottom: 8px; text-align: left; font-weight: 700; }
 .release-scores th, .release-scores td { padding: 10px 6px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
@@ -570,7 +571,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-07.3"></script>
+<script src="students/projects.js?v=2026-12-07.4"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -711,12 +712,12 @@ function projectFact(project, key) {
         el('li', {}, el('b', { textContent: m.rule }), el('span', { textContent: m.text }))));
     case 'design': {
       const design = project.design;
-      return design
-        ? el('div', { className: 'links' },
-            link(`${design.label} (PDF)`, design.view),
-            design.page ? link(design.pageLabel || 'Веб-версия', design.page) : null,
-            project.repository ? link(project.repositoryLabel || 'Репозиторий', project.repository) : null)
-        : el('span', { className: 'pending', textContent: 'Пока нет' });
+      if (!design) return el('span', { className: 'pending', textContent: 'Пока нет' });
+      const links = el('div', { className: 'links' },
+        link(`${design.label} (PDF)`, design.view),
+        design.page ? link(design.pageLabel || 'Веб-версия', design.page) : null,
+        project.repository ? link(project.repositoryLabel || 'Репозиторий', project.repository) : null);
+      return design.note ? el('div', {}, links, el('p', { className: 'pending design-note', textContent: design.note })) : links;
     }
     case 'browserGame': return maybeLink('Играть', project.browserGame);
     case 'release': return el('div', {}, maybeLink('Страница релиза', project.release), releaseScores(project.scores));
