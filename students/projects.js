@@ -307,8 +307,9 @@ window.PROJECTS = [
     repositoryLabel: 'Репозиторий мини-игры',
     browserGame: { label: '«Чашка Петри» — играть', url: 'https://tomyork2005.github.io/game-petri/' },
     release: null,
-    // GDD не утверждён: алгоритмы, механики и дизайн пока без галочек.
-    done: ['authors', 'browserGame'],
+    // GDD не утверждён: механики и дизайн не засчитаны.
+    done: ['authors', 'algorithms', 'browserGame'],
+    failed: ['mechanics', 'design'],
   },
 ];
 
