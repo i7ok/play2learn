@@ -5,6 +5,9 @@
 // browserGame и release — строка с адресом или { label, url }, если нужна своя подпись.
 // Оценка релиза: scores: { gameplay: 0..3, algorithms: 0..1, connection: 0..1, completion: 0..1 }.
 // Указывайте целые баллы после проверки; пропущенное поле означает «Не оценено», 0 — оценено в ноль.
+// done — пункты с зелёной галочкой, failed — пункты с красным крестиком.
+// restricted: 'Текст' — карточка чёрно-белая, поперёк обложки жёлтая лента с этим текстом.
+// starred: true — звёздочка в левом верхнем углу карточки.
 window.PROJECTS = [
   {
     id: 'teplitsa',
@@ -79,7 +82,9 @@ window.PROJECTS = [
     repository: 'https://github.com/ProgrammistNik/Delivery_Optimization_Game',
     browserGame: { label: '«Отскок» — играть', url: 'https://programmistnik.github.io/Delivery_Optimization_Game/mini/' },
     release: null,
-    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    done: ['authors'],
+    failed: ['algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    restricted: 'Terminally vibecoded',
   },
   {
     id: 'svetovoy-tseh',
@@ -159,6 +164,7 @@ window.PROJECTS = [
   {
     id: 'eden-lost-islands',
     title: 'EDEN: Lost Islands',
+    starred: true,
     tagline: 'Уютная стратегия-головоломка: оживляем затерянные острова, скрещиваем варианты экосистемы и вызываем ветер перемен, чтобы вернуть растения и животных.',
     cover: 'students/eden-lost-islands/cover.png',
     coverAlt: 'Художественный концепт игрового экрана EDEN: остров с растениями и духом природы; основная игра ещё не реализована',

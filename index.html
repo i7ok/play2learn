@@ -214,6 +214,46 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .facts > li.done::before { content: "✓"; background: #dcf3e3; color: #1d8a4a; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* Проект под запретом: чёрно-белая карточка, жёлтая лента «как restricted area», красные крестики */
+.tile.restricted, .restricted-sheet { --violet: #2b2b2b; --violet-soft: #ececec; }
+.tile.restricted img, .restricted-sheet .sheet-cover { filter: grayscale(1) contrast(1.05); }
+.tile.restricted:hover { border-color: #a8a8a8; box-shadow: 0 14px 34px -18px rgba(0, 0, 0, .45); }
+.tile.restricted figure, .sheet-cover-wrap { position: relative; overflow: hidden; }
+.tape {
+  position: absolute;
+  z-index: 2;
+  top: 50%;
+  left: -25%;
+  right: -25%;
+  padding: .7em 0;
+  translate: 0 -50%;
+  rotate: -14deg;
+  background:
+    repeating-linear-gradient(-45deg, #111 0 9px, #ffd400 9px 18px) top / 100% 5px no-repeat,
+    repeating-linear-gradient(-45deg, #111 0 9px, #ffd400 9px 18px) bottom / 100% 5px no-repeat,
+    #ffd400;
+  color: #111;
+  font: 900 clamp(12px, 1.5vw, 17px)/1 inherit;
+  letter-spacing: .14em;
+  text-align: center;
+  text-transform: uppercase;
+  white-space: nowrap;
+  box-shadow: 0 10px 22px -10px rgba(0, 0, 0, .6);
+  pointer-events: none;
+}
+/* Текст на каждой ленте сдвинут по-своему, чтобы надписи не стояли друг под другом */
+.tape-b { top: 24%; rotate: 11deg; padding-left: 9em; }
+.tape-c { top: 78%; rotate: -4deg; padding-right: 14em; }
+.sheet-cover-wrap .tape { font-size: clamp(16px, 2.4vw, 26px); }
+.sheet-cover-wrap .tape-a { rotate: -8deg; }
+.sheet-cover-wrap .tape-b { top: 22%; rotate: 6deg; }
+.sheet-cover-wrap .tape-c { top: 82%; rotate: -2deg; }
+.facts > li.failed::before { content: "✕"; background: #fde3e3; color: #d32f2f; }
+
+/* Звёздочка в левом верхнем углу карточки */
+.tile { position: relative; }
+.tile .star { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #f5b301; font-size: 26px; line-height: 1; box-shadow: 0 6px 16px -6px rgba(33, 21, 51, .5); }
+
 /* Карточка «Задание» — всегда первая в «Работах студентов» */
 .assignment-cover { position: relative; display: grid; place-items: center; margin: 0; overflow: hidden; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
 .tile .assignment-cover { flex: 1 1 auto; min-height: 0; border-bottom: 0; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
@@ -530,7 +570,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-06.2"></script>
+<script src="students/projects.js?v=2026-12-07.1"></script>
 <script src="data/faq.js?v=2026-12-03.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -562,10 +602,18 @@ function link(label, url, download) {
   return a;
 }
 
-function fact(title, done, ...content) {
-  return el('li', { className: done ? 'done' : '' }, el('div', {},
-    el('h3', { textContent: title }, done ? el('span', { className: 'visually-hidden', textContent: ' — готово' }) : null),
+// state: 'done' — зелёная галочка, 'failed' — красный крестик, иначе номер пункта.
+function fact(title, state, ...content) {
+  const note = { done: ' — готово', failed: ' — не засчитано' }[state];
+  return el('li', { className: state || '' }, el('div', {},
+    el('h3', { textContent: title }, note ? el('span', { className: 'visually-hidden', textContent: note }) : null),
     ...content));
+}
+
+// Жёлтые ленты крест-накрест поперёк обложки; текст повторяется (нечётное число раз — в центре целая фраза).
+function tapes(text) {
+  const line = Array(7).fill(text).join('  •  ');
+  return ['tape-a', 'tape-b', 'tape-c'].map(kind => el('span', { className: `tape ${kind}`, ariaHidden: 'true', textContent: line }));
 }
 
 function list(items) {
@@ -712,11 +760,15 @@ function releaseScores(scores, assignmentOnly = false) {
 
 function openProject(project) {
   const done = new Set(project.done || []);
+  const failed = new Set(project.failed || []);
+  const state = key => done.has(key) ? 'done' : failed.has(key) ? 'failed' : null;
+  const cover = el('img', { className: 'sheet-cover', src: project.cover, alt: project.coverAlt || '' });
+  const restricted = project.restricted ? ' restricted-sheet' : '';
   showSheet(project.id,
-    el('img', { className: 'sheet-cover', src: project.cover, alt: project.coverAlt || '' }),
-    el('div', { className: 'sheet' },
+    project.restricted ? el('div', { className: `sheet-cover-wrap${restricted}` }, cover, ...tapes(project.restricted)) : cover,
+    el('div', { className: `sheet${restricted}` },
       ...sheetHead(project.title, project.tagline),
-      el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) => fact(title, done.has(key), projectFact(project, key)))),
+      el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) => fact(title, state(key), projectFact(project, key)))),
     ),
   );
 }
@@ -771,10 +823,15 @@ if (assignment) {
   ));
 }
 projects.forEach(project => {
-  grid.append(el('button', { className: 'tile', type: 'button', onclick: () => openProject(project) },
-    el('figure', {}, el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' })),
+  const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred'].filter(Boolean).join(' ');
+  grid.append(el('button', { className: classes, type: 'button', onclick: () => openProject(project) },
+    project.starred ? el('span', { className: 'star', ariaHidden: 'true', textContent: '★' }) : null,
+    el('figure', {}, el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }),
+      ...(project.restricted ? tapes(project.restricted) : [])),
     el('div', { className: 'tile-body' },
-      el('h3', { textContent: project.title }),
+      el('h3', { textContent: project.title },
+        project.starred ? el('span', { className: 'visually-hidden', textContent: ' — отмечен звёздочкой' }) : null,
+        project.restricted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.restricted}` }) : null),
       el('p', { textContent: project.authors.map(name => name.split(' ').slice(0, 2).reverse().join(' ')).join(', ') }),
     ),
   ));
