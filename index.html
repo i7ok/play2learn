@@ -255,6 +255,13 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .tile { position: relative; }
 .tile .star { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #f5b301; font-size: 26px; line-height: 1; box-shadow: 0 6px 16px -6px rgba(33, 21, 51, .5); }
 
+/* Сданный проект: зелёная рамка плитки, в открытой карточке — плашка «Сдано до дедлайна» */
+.tile.submitted { border-color: #2e9e57; box-shadow: 0 0 0 2px #2e9e57; }
+.tile.submitted .tile-body { background: #e8f6ed; }
+.tile.submitted:hover { border-color: #2e9e57; box-shadow: 0 0 0 2px #2e9e57, 0 14px 34px -18px rgba(29, 122, 66, .55); }
+.submitted-badge { display: inline-flex; align-items: center; gap: .45em; margin: 0 0 1em; padding: .35em .85em; border-radius: 999px; background: #dcf3e3; color: #1d7a42; font-size: .92em; font-weight: 700; }
+.submitted-badge::before { content: "✓"; }
+
 /* Карточка «Задание» — всегда первая в «Работах студентов» */
 .assignment-cover { position: relative; display: grid; place-items: center; margin: 0; overflow: hidden; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
 .tile .assignment-cover { flex: 1 1 auto; min-height: 0; border-bottom: 0; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
@@ -571,7 +578,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-17.3"></script>
+<script src="students/projects.js?v=2026-12-17.4"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -769,10 +776,13 @@ function openProject(project) {
   const state = key => done.has(key) ? 'done' : failed.has(key) ? 'failed' : null;
   const cover = el('img', { className: 'sheet-cover', src: project.cover, alt: project.coverAlt || '' });
   const restricted = project.restricted ? ' restricted-sheet' : '';
+  const [head, tagline] = sheetHead(project.title, project.tagline);
   showSheet(project.id,
     project.restricted ? el('div', { className: `sheet-cover-wrap${restricted}` }, cover, ...tapes(project.restricted)) : cover,
     el('div', { className: `sheet${restricted}` },
-      ...sheetHead(project.title, project.tagline),
+      head,
+      project.submitted ? el('p', { className: 'submitted-badge', textContent: project.submitted }) : null,
+      tagline,
       el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) => fact(title, state(key), projectFact(project, key)))),
     ),
   );
@@ -828,7 +838,7 @@ if (assignment) {
   ));
 }
 projects.forEach(project => {
-  const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred'].filter(Boolean).join(' ');
+  const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred', project.submitted && 'submitted'].filter(Boolean).join(' ');
   grid.append(el('button', { className: classes, type: 'button', onclick: () => openProject(project) },
     project.starred ? el('span', { className: 'star', ariaHidden: 'true', textContent: '★' }) : null,
     el('figure', {}, el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }),
@@ -836,7 +846,8 @@ projects.forEach(project => {
     el('div', { className: 'tile-body' },
       el('h3', { textContent: project.title },
         project.starred ? el('span', { className: 'visually-hidden', textContent: ' — отмечен звёздочкой' }) : null,
-        project.restricted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.restricted}` }) : null),
+        project.restricted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.restricted}` }) : null,
+        project.submitted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.submitted.toLowerCase()}` }) : null),
       el('p', { textContent: project.authors.map(name => name.split(' ').slice(0, 2).reverse().join(' ')).join(', ') }),
     ),
   ));
