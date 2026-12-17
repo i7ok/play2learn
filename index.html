@@ -571,7 +571,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-07.5"></script>
+<script src="students/projects.js?v=2026-12-17.1"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -623,8 +623,12 @@ function list(items) {
 
 function maybeLink(label, target) {
   if (!target) return el('span', { className: 'pending', textContent: 'Пока нет' });
-  const { url, label: custom } = typeof target === 'string' ? { url: target } : target;
-  return el('div', { className: 'links' }, link(custom || label, url));
+  // Одна ссылка — строка или { label, url }; несколько — списком.
+  const links = (Array.isArray(target) ? target : [target]).map(item => {
+    const { url, label: custom } = typeof item === 'string' ? { url: item } : item;
+    return link(custom || label, url);
+  });
+  return el('div', { className: 'links' }, ...links);
 }
 
 function plural(n, one, few, many) {
