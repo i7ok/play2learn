@@ -1,0 +1,507 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0d1416">
+  <title>Рикошет</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: system-ui, sans-serif;
+      background: #0d1416;
+      color: #edf5ef;
+      --muted: #a3b6ad;
+      --mint: #d5fd86;
+      --line: #34443f;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 28px 20px;
+      background: radial-gradient(ellipse at 50% 36%, #1a2b28, transparent 72%);
+    }
+
+    main { width: min(100%, 820px); }
+
+    header, footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+
+    header { margin: 0 4px 20px; }
+
+    h1, h2, p, dl, dd { margin: 0; }
+
+    h1 {
+      font-size: clamp(2.2rem, 6vw, 3.5rem);
+      line-height: .98;
+      font-weight: 800;
+      letter-spacing: -.065em;
+    }
+
+    .score { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .score > div {
+      min-width: 86px;
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #182421;
+    }
+
+    dt { color: var(--muted); font-size: .875rem; }
+
+    dd {
+      margin-top: 1px;
+      font-size: 1.12rem;
+      font-weight: 680;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #attempts { color: var(--mint); }
+
+    .table {
+      position: relative;
+      border: 1px solid #486058;
+      border-radius: 22px;
+      background: #1a2c29;
+      box-shadow: 0 14px 42px #080d0e90;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      aspect-ratio: 760 / 460;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    canvas:focus-visible { outline: 2px solid var(--mint); outline-offset: -4px; border-radius: 20px; }
+
+    .result {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 10px;
+      background: #0a1716b8;
+    }
+
+    .result[hidden] { display: none; }
+
+    .result-card {
+      padding: 20px 24px;
+      min-width: min(100%, 235px);
+      text-align: center;
+      border: 1px solid #50675c;
+      border-radius: 16px;
+      background: #172723;
+      box-shadow: 0 12px 36px #0a121280;
+    }
+
+    h2 { margin-bottom: 14px; font-size: clamp(1.25rem, 5vw, 1.65rem); letter-spacing: -.035em; }
+
+    button {
+      min-height: 42px;
+      padding: 0 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #1b2925;
+      color: inherit;
+      font: inherit;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:hover { background: #263933; }
+    button:focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+    #continue { background: var(--mint); color: #152119; border-color: transparent; }
+    #continue:hover { background: #e3ffa8; }
+
+    footer { margin: 16px 4px 0; align-items: flex-start; }
+    .instructions { display: grid; gap: 4px; }
+    .instructions p { font-size: .95rem; }
+    .instructions p + p { font-size: .875rem; color: var(--muted); }
+    kbd { font: inherit; color: #edf5ef; }
+    #restart { flex-shrink: 0; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+
+    @media (max-width: 480px) {
+      body { padding-inline: 12px; }
+      header { margin-bottom: 14px; gap: 8px; }
+      .score { gap: 5px; }
+      .score > div { min-width: 63px; padding: 6px 8px; }
+      .score dd { font-size: 1rem; }
+      footer { gap: 8px; }
+      #restart { padding-inline: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Рикошет</h1>
+      <dl class="score">
+        <div><dt>Уровень</dt><dd id="level">1 / 3</dd></div>
+        <div><dt>Удары</dt><dd id="attempts">3</dd></div>
+      </dl>
+    </header>
+
+    <div class="table">
+      <canvas id="field" width="760" height="460" tabindex="0" aria-label="Игровое поле" aria-describedby="controls"></canvas>
+      <div id="result" class="result" hidden>
+        <div class="result-card">
+          <h2 id="result-title"></h2>
+          <button id="continue" type="button"></button>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div id="controls" class="instructions">
+        <p>Попади шаром в жёлтую цель.</p>
+        <p>Клик или касание — удар. <kbd>←</kbd> <kbd>→</kbd> — прицел, <kbd>пробел</kbd> — удар.</p>
+      </div>
+      <button id="restart" type="button" aria-label="Начать уровень заново">Заново</button>
+    </footer>
+    <p id="status" class="sr-only" role="status"></p>
+  </main>
+
+  <script>
+    'use strict';
+
+    const WIDTH = 760;
+    const HEIGHT = 460;
+    const EDGE = 28;
+    const BALL_RADIUS = 10;
+    const GOAL_RADIUS = 24;
+    const SHOTS_PER_LEVEL = 3;
+    const STEP = 1 / 180;
+    const SHOT_SPEED = 820;
+    const DECELERATION = 285;
+    const LEVELS = [
+      { start: { x: 165, y: 292 }, goal: { x: 585, y: 167 }, walls: [] },
+      {
+        start: { x: 145, y: 346 },
+        goal: { x: 605, y: 346 },
+        walls: [{ x: 351, y: 174, width: 58, height: 253 }],
+      },
+      {
+        start: { x: 130, y: 310 },
+        goal: { x: 622, y: 220 },
+        walls: [
+          { x: 266, y: EDGE, width: 46, height: 228 },
+          { x: 466, y: 216, width: 46, height: HEIGHT - EDGE - 216 },
+        ],
+      },
+    ];
+
+    const canvas = document.getElementById('field');
+    const ctx = canvas.getContext('2d');
+    const levelLabel = document.getElementById('level');
+    const attemptsLabel = document.getElementById('attempts');
+    const result = document.getElementById('result');
+    const resultTitle = document.getElementById('result-title');
+    const continueButton = document.getElementById('continue');
+    const restartButton = document.getElementById('restart');
+    const status = document.getElementById('status');
+
+    let levelIndex = 0;
+    let level = LEVELS[0];
+    let remainingShots = SHOTS_PER_LEVEL;
+    let mode = 'aiming';
+    let angle = 0;
+    let ball;
+    let trail = [];
+    let trailInterval = 0;
+    let frameId = 0;
+    let previousTime = 0;
+    let accumulator = 0;
+
+    function resetBall() {
+      ball = { ...level.start, vx: 0, vy: 0 };
+      trail = [];
+      trailInterval = 0;
+    }
+
+    function loadLevel(index) {
+      cancelAnimationFrame(frameId);
+      levelIndex = index;
+      level = LEVELS[index];
+      remainingShots = SHOTS_PER_LEVEL;
+      angle = 0;
+      mode = 'aiming';
+      resetBall();
+      levelLabel.textContent = `${index + 1} / ${LEVELS.length}`;
+      attemptsLabel.textContent = remainingShots;
+      result.hidden = true;
+      status.textContent = `Уровень ${index + 1}. Ударов осталось ${remainingShots}.`;
+      draw();
+    }
+
+    function finishShot(hit) {
+      if (!hit && remainingShots > 0) {
+        mode = 'aiming';
+        resetBall();
+        status.textContent = `Промах. Ударов осталось ${remainingShots}.`;
+        return;
+      }
+
+      mode = hit ? 'cleared' : 'failed';
+      const lastLevel = levelIndex === LEVELS.length - 1;
+      resultTitle.textContent = hit ? (lastLevel ? 'Все уровни пройдены' : 'Попадание!') : 'Удары закончились';
+      continueButton.textContent = hit ? (lastLevel ? 'Сыграть снова' : 'Следующий уровень') : 'Повторить уровень';
+      result.hidden = false;
+      status.textContent = resultTitle.textContent;
+      continueButton.focus();
+    }
+
+    function shoot() {
+      if (mode !== 'aiming') return;
+      remainingShots -= 1;
+      attemptsLabel.textContent = remainingShots;
+      mode = 'rolling';
+      ball.vx = Math.cos(angle) * SHOT_SPEED;
+      ball.vy = Math.sin(angle) * SHOT_SPEED;
+      previousTime = performance.now();
+      accumulator = 0;
+      frameId = requestAnimationFrame(animate);
+      draw();
+    }
+
+    function reflectFromWall(wall) {
+      const closestX = Math.max(wall.x, Math.min(ball.x, wall.x + wall.width));
+      const closestY = Math.max(wall.y, Math.min(ball.y, wall.y + wall.height));
+      const dx = ball.x - closestX;
+      const dy = ball.y - closestY;
+      const distance = Math.hypot(dx, dy);
+      if (distance >= BALL_RADIUS || distance === 0) return;
+
+      const nx = dx / distance;
+      const ny = dy / distance;
+      const overlap = BALL_RADIUS - distance;
+      ball.x += overlap * nx;
+      ball.y += overlap * ny;
+      const approach = ball.vx * nx + ball.vy * ny;
+      if (approach < 0) {
+        ball.vx -= 2 * approach * nx;
+        ball.vy -= 2 * approach * ny;
+      }
+    }
+
+    function advanceBall() {
+      const inset = EDGE + BALL_RADIUS;
+      ball.x += ball.vx * STEP;
+      ball.y += ball.vy * STEP;
+
+      if (ball.x < inset || ball.x > WIDTH - inset) {
+        const boundary = ball.x < inset ? inset : WIDTH - inset;
+        ball.x = 2 * boundary - ball.x;
+        ball.vx *= -1;
+      }
+      if (ball.y < inset || ball.y > HEIGHT - inset) {
+        const boundary = ball.y < inset ? inset : HEIGHT - inset;
+        ball.y = 2 * boundary - ball.y;
+        ball.vy *= -1;
+      }
+      for (const wall of level.walls) reflectFromWall(wall);
+
+      if (Math.hypot(ball.x - level.goal.x, ball.y - level.goal.y) <= GOAL_RADIUS + BALL_RADIUS / 2) {
+        finishShot(true);
+        return;
+      }
+
+      trailInterval += STEP;
+      if (trailInterval >= 1 / 60) {
+        trail.push({ x: ball.x, y: ball.y });
+        if (trail.length > 12) trail.shift();
+        trailInterval = 0;
+      }
+
+      const speed = Math.hypot(ball.vx, ball.vy);
+      const nextSpeed = speed - DECELERATION * STEP;
+      if (nextSpeed < 14) {
+        finishShot(false);
+        return;
+      }
+      ball.vx *= nextSpeed / speed;
+      ball.vy *= nextSpeed / speed;
+    }
+
+    function animate(time) {
+      accumulator += Math.min((time - previousTime) / 1000, 0.05);
+      previousTime = time;
+      while (accumulator >= STEP && mode === 'rolling') {
+        advanceBall();
+        accumulator -= STEP;
+      }
+      draw();
+      if (mode === 'rolling') frameId = requestAnimationFrame(animate);
+    }
+
+    function circle(x, y, radius) {
+      ctx.beginPath();
+      ctx.arc(x, y, radius, 0, Math.PI * 2);
+    }
+
+    function drawTable() {
+      ctx.fillStyle = '#1a2c29';
+      ctx.fillRect(0, 0, WIDTH, HEIGHT);
+      ctx.strokeStyle = '#415952';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(11.5, 11.5, WIDTH - 23, HEIGHT - 23, 12);
+      ctx.stroke();
+
+      const felt = ctx.createRadialGradient(WIDTH / 2, HEIGHT / 2, 35, WIDTH / 2, HEIGHT / 2, WIDTH * 0.59);
+      felt.addColorStop(0, '#1d3c37');
+      felt.addColorStop(1, '#122b29');
+      ctx.fillStyle = felt;
+      ctx.fillRect(EDGE, EDGE, WIDTH - 2 * EDGE, HEIGHT - 2 * EDGE);
+      ctx.strokeStyle = '#658175';
+      ctx.strokeRect(EDGE - 0.5, EDGE - 0.5, WIDTH - 2 * EDGE + 1, HEIGHT - 2 * EDGE + 1);
+
+      ctx.fillStyle = '#92b7a525';
+      for (let x = 44; x < WIDTH - EDGE; x += 21) {
+        for (let y = 41; y < HEIGHT - EDGE; y += 21) {
+          ctx.fillRect(x, y, 1.5, 1.5);
+        }
+      }
+
+      for (const wall of level.walls) {
+        ctx.beginPath();
+        ctx.roundRect(wall.x, wall.y, wall.width, wall.height, 6);
+        ctx.fillStyle = '#39564d';
+        ctx.fill();
+        ctx.strokeStyle = '#779688';
+        ctx.stroke();
+        ctx.fillStyle = '#91af9b3a';
+        ctx.fillRect(wall.x + 6, wall.y + 8, 2, wall.height - 16);
+      }
+    }
+
+    function drawGoal() {
+      const { x, y } = level.goal;
+      circle(x, y, GOAL_RADIUS + 7);
+      ctx.setLineDash([3, 5]);
+      ctx.strokeStyle = '#f4c86788';
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      circle(x, y, GOAL_RADIUS);
+      ctx.fillStyle = '#4a4328';
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffd372';
+      ctx.stroke();
+      circle(x, y, 4);
+      ctx.fillStyle = '#ffd372';
+      ctx.fill();
+    }
+
+    function drawAim() {
+      const dx = Math.cos(angle);
+      const dy = Math.sin(angle);
+      for (let distance = 21; distance <= 159; distance += 10) {
+        const x = ball.x + dx * distance;
+        const y = ball.y + dy * distance;
+        const hitsWall = level.walls.some(wall => (
+          x > wall.x - BALL_RADIUS && x < wall.x + wall.width + BALL_RADIUS
+          && y > wall.y - BALL_RADIUS && y < wall.y + wall.height + BALL_RADIUS
+        ));
+        const inset = EDGE + BALL_RADIUS;
+        if (hitsWall || x < inset || x > WIDTH - inset || y < inset || y > HEIGHT - inset) break;
+        circle(x, y, 2.25 - distance / 160);
+        ctx.fillStyle = `rgba(217, 255, 143, ${0.83 - distance / 255})`;
+        ctx.fill();
+      }
+    }
+
+    function draw() {
+      ctx.setTransform(canvas.width / WIDTH, 0, 0, canvas.height / HEIGHT, 0, 0);
+      drawTable();
+      drawGoal();
+      if (mode === 'aiming') drawAim();
+
+      for (const [index, point] of trail.entries()) {
+        const fraction = (index + 1) / trail.length;
+        circle(point.x, point.y, BALL_RADIUS * fraction * 0.7);
+        ctx.fillStyle = `rgba(213, 253, 134, ${fraction * 0.25})`;
+        ctx.fill();
+      }
+
+      circle(ball.x + 1, ball.y + 3, BALL_RADIUS + 1);
+      ctx.fillStyle = '#06140f80';
+      ctx.fill();
+      circle(ball.x, ball.y, BALL_RADIUS);
+      ctx.fillStyle = '#d5fd86';
+      ctx.fill();
+      circle(ball.x - 3, ball.y - 4, 2.5);
+      ctx.fillStyle = '#f5ffe1';
+      ctx.fill();
+    }
+
+    function aimAt(event) {
+      const rect = canvas.getBoundingClientRect();
+      const dx = (event.clientX - rect.left) * WIDTH / rect.width - ball.x;
+      const dy = (event.clientY - rect.top) * HEIGHT / rect.height - ball.y;
+      if (Math.hypot(dx, dy) < BALL_RADIUS) return false;
+      angle = Math.atan2(dy, dx);
+      return true;
+    }
+
+    canvas.addEventListener('pointermove', event => {
+      if (mode === 'aiming' && event.pointerType !== 'touch' && aimAt(event)) draw();
+    });
+
+    canvas.addEventListener('click', event => {
+      if (mode === 'aiming' && aimAt(event)) shoot();
+    });
+
+    window.addEventListener('keydown', event => {
+      if (mode !== 'aiming' || event.target instanceof HTMLButtonElement || event.altKey || event.metaKey || event.ctrlKey) return;
+      if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+        event.preventDefault();
+        angle += (event.key === 'ArrowLeft' ? -1 : 1) * Math.PI / 90;
+        draw();
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        if (!event.repeat) shoot();
+      }
+    });
+
+    continueButton.addEventListener('click', () => {
+      const next = mode === 'cleared' ? (levelIndex + 1) % LEVELS.length : levelIndex;
+      loadLevel(next);
+      canvas.focus();
+    });
+
+    restartButton.addEventListener('click', () => {
+      loadLevel(levelIndex);
+      canvas.focus();
+    });
+
+    loadLevel(0);
+
+    new ResizeObserver(() => {
+      const bounds = canvas.getBoundingClientRect();
+      const density = window.devicePixelRatio || 1;
+      canvas.width = Math.max(1, Math.round(bounds.width * density));
+      canvas.height = Math.max(1, Math.round(bounds.height * density));
+      draw();
+    }).observe(canvas);
+  </script>
+</body>
+</html>

@@ -255,10 +255,18 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .tile { position: relative; }
 .tile .star { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #f5b301; font-size: 26px; line-height: 1; box-shadow: 0 6px 16px -6px rgba(33, 21, 51, .5); }
 
-/* Сданный проект: зелёная рамка плитки, в открытой карточке — плашка «Сдано до дедлайна» */
-.tile.submitted { border-color: #2e9e57; box-shadow: 0 0 0 2px #2e9e57; }
+/* Сданный проект: зелёное свечение за плиткой, при наведении ярче; в открытой карточке — плашка «Сдано до дедлайна» */
+.tile.submitted {
+  border-color: #5cc98a;
+  box-shadow: 0 0 0 1px rgba(46, 170, 90, .45), 0 0 32px 6px rgba(52, 199, 105, .55), 0 12px 32px -10px rgba(30, 140, 70, .5);
+  transition-duration: .25s;
+}
 .tile.submitted .tile-body { background: #e8f6ed; }
-.tile.submitted:hover { border-color: #2e9e57; box-shadow: 0 0 0 2px #2e9e57, 0 14px 34px -18px rgba(29, 122, 66, .55); }
+.tile.submitted:hover, .tile.submitted:focus-visible {
+  z-index: 1;
+  border-color: #3dbb6b;
+  box-shadow: 0 0 0 1px rgba(46, 170, 90, .6), 0 0 70px 20px rgba(52, 205, 110, .72), 0 24px 52px -12px rgba(30, 140, 70, .6);
+}
 .submitted-badge { display: inline-flex; align-items: center; gap: .45em; margin: 0 0 1em; padding: .35em .85em; border-radius: 999px; background: #dcf3e3; color: #1d7a42; font-size: .92em; font-weight: 700; }
 .submitted-badge::before { content: "✓"; }
 
@@ -578,11 +586,12 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-17.4"></script>
+<script src="students/projects.js?v=2026-12-17.6"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
-const projects = window.PROJECTS || [];
+// Сданные проекты — первыми; среди них и остальных сохраняется порядок из projects.js (у сданных — порядок сдачи).
+const projects = [...(window.PROJECTS || [])].sort((a, b) => Boolean(b.submitted) - Boolean(a.submitted));
 const assignment = window.ASSIGNMENT;
 const faq = window.FAQ || [];
 // Шесть пунктов карточки проекта — общие для «Задания» и для работ студентов.
