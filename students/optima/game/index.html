@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#171413" />
+    <title>ОПТИМА // ТЕТИС-7 и Моти-Тетрис</title>
+    <meta name="description" content="Интерактивная игра об умной разведке, прокладке маршрутов и проектировании пустынных террас, плюс браузерный Моти-Тетрис." />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Press+Start+2P&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #171413;
+        --panel: #201c1a;
+        --border: #4a3f38;
+        --amber: #ffb347;
+        --teal: #4fd8c8;
+        --cream: #e8ddc4;
+        --muted: #9c8f80;
+      }
+      * { box-sizing: border-box; }
+      html,
+      body {
+        margin: 0;
+        height: 100vh;
+        overflow: hidden;
+        background: #0d0b0a;
+        color: var(--cream);
+        font-family: "JetBrains Mono", monospace;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      main {
+        width: 100%;
+        max-width: 640px;
+        max-height: calc(100vh - 32px);
+        background: var(--bg);
+        border: 3px solid var(--border);
+        padding: 22px 24px 20px;
+        box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      }
+      .kicker {
+        font-family: "Press Start 2P", monospace;
+        font-size: 10px;
+        color: var(--teal);
+        margin-bottom: 10px;
+      }
+      h1 {
+        font-family: "Press Start 2P", monospace;
+        font-size: 17px;
+        line-height: 1.45;
+        color: var(--amber);
+        margin: 0 0 10px;
+      }
+      p.lead {
+        margin: 0 0 16px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.5;
+      }
+      .links {
+        display: grid;
+        gap: 10px;
+      }
+      a.card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 14px;
+        padding: 12px 14px;
+        background: var(--panel);
+        border: 2px solid var(--border);
+        color: var(--cream);
+        text-decoration: none;
+        transition: border-color 120ms ease, transform 120ms ease;
+      }
+      a.card:hover {
+        border-color: var(--amber);
+        transform: translateX(3px);
+      }
+      .title {
+        font-family: "Press Start 2P", monospace;
+        font-size: 11px;
+        color: var(--teal);
+        margin-bottom: 4px;
+      }
+      .desc {
+        font-size: 11px;
+        color: var(--muted);
+        line-height: 1.35;
+      }
+      .arrow {
+        font-family: "Press Start 2P", monospace;
+        font-size: 12px;
+        color: var(--amber);
+      }
+      @media (max-width: 680px) {
+        html,
+        body {
+          height: auto;
+          min-height: 100vh;
+          overflow: auto;
+        }
+        main {
+          max-height: none;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="kicker">OPTIMA // HUB</div>
+      <h1>ОПТИМА // ТЕТИС-7</h1>
+      <p class="lead">
+        Витрина проекта: прототип с четырьмя инженерными алгоритмами, будущий релиз,
+        браузерный Моти-Тетрис и исходный геймдизайн-документ.
+      </p>
+      <nav class="links">
+        <a class="card" href="./prototype/">
+          <div>
+            <div class="title">Прототип // Тетис-7</div>
+            <div class="desc">Карта и муравьиный водопровод, поиск опоры, сборка террасы, мастерская</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./release/">
+          <div>
+            <div class="title">Релиз // Полная версия</div>
+            <div class="desc">Сборка откроется после валидации прототипа и метрик</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./mochi-tetris/">
+          <div>
+            <div class="title">Моти-Тетрис</div>
+            <div class="desc">Самостоятельный кавайный браузерный тетрис</div>
+          </div>
+          <span class="arrow">→</span>
+        </a>
+        <a class="card" href="./docs/GDD.md">
+          <div>
+            <div class="title">Геймдизайн-документ (GDD)</div>
+            <div class="desc">Правила релиза, кампания, экономика и связь методов</div>
+          </div>
+          <span class="arrow">GDD</span>
+        </a>
+      </nav>
+    </main>
+  </body>
+</html>

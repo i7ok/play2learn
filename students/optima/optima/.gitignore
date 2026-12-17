@@ -1,0 +1,59 @@
+# зависимости
+node_modules/
+.pnp
+.pnp.js
+.yarn/
+
+# сборка
+dist/
+build/
+.vite/
+*.tsbuildinfo
+
+# тесты / покрытие
+coverage/
+.nyc_output/
+.vitest/
+
+# окружение
+.env
+.env.*
+!.env.example
+
+# логи
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# редакторы
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+.idea/
+*.swp
+*.swo
+
+# OS (Windows + macOS)
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# кэши
+.cache/
+.turbo/
+.eslintcache
+
+# локальные агентские кэши (если появятся)
+.codex/
+.claude/
+.aistudio/
+.cursor/
+*.lock
+
+# Локальная проверка релиза
+/release/test/review.html
+/release/test/timing.html
+optima-0[1-5].csv
+optima-0[1-5] (*).csv

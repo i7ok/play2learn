@@ -157,6 +157,38 @@ h1 { font-size: clamp(26px, 3vw, 40px); }
 .tile p { margin: 0; color: var(--muted); font-size: 13px; }
 .empty { color: var(--muted); }
 
+/* Скрытый блок над карточками: сколько коммитов сделали команды */
+.commits { width: fit-content; max-width: 100%; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
+.commits summary { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 13px; color: var(--muted); font-size: 14px; font-weight: 650; list-style: none; cursor: pointer; }
+.commits summary::-webkit-details-marker { display: none; }
+.commits summary::before { content: "+"; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); font-size: 16px; line-height: 1; transition: transform .18s ease; }
+.commits[open] summary::before { transform: rotate(45deg); }
+.commits summary:hover { color: var(--violet); }
+.commits summary:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.commits table { margin: 2px 16px 0; border-collapse: collapse; font-size: 14px; }
+.commits th, .commits td { padding: 7px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: baseline; }
+.commits thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
+.commits tbody th { padding-right: 20px; font-weight: 650; }
+.commits tbody th a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .18em; }
+.commits tbody th a:hover { color: var(--violet); text-decoration-color: currentColor; }
+.commits tbody th a:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
+.commits .count { padding-right: 20px; text-align: right; }
+.commits td.count { font-weight: 800; font-variant-numeric: tabular-nums; }
+.commits .where { color: var(--muted); }
+.commits .check { color: #1d7a42; }
+.commits-note { max-width: 62ch; margin: 8px 16px 14px; color: var(--muted); font-size: 12px; }
+/* Узкий экран: в строке название и число, под ними — где коммиты */
+@media (max-width: 760px) {
+  .commits table, .commits tbody { display: block; }
+  .commits table { margin: 0 14px; }
+  .commits thead { display: none; }
+  .commits tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
+  .commits th, .commits td { padding: 0; border-top: 0; }
+  .commits .count { padding-right: 0; }
+  .commits .where { grid-column: 1 / -1; font-size: 13px; }
+  .commits-note { margin: 8px 14px 14px; }
+}
+
 /* Карточка проекта */
 dialog {
   width: min(100% - 32px, 860px);
@@ -586,7 +618,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-17.6"></script>
+<script src="students/projects.js?v=2026-12-17.8"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -835,6 +867,46 @@ sheet.addEventListener('close', () => {
 });
 sheet.addEventListener('click', event => { if (event.target === sheet) sheet.close(); });
 
+// Скрытый блок над карточками: сколько коммитов сделали команды (commits в projects.js).
+// Подписи репозиториев: [когда их несколько, рядом с числом; когда он один].
+const COMMIT_REPOS = {
+  game: ['игра', 'репозиторий игры'],
+  miniGame: ['мини-игра', 'репозиторий мини-игры'],
+  project: ['проект', 'репозиторий проекта'],
+};
+
+function commitsBlock() {
+  const counted = projects.filter(project => project.commits?.length);
+  if (!counted.length) return null;
+  const rows = counted.map(project => {
+    const parts = project.commits;
+    const total = parts.reduce((sum, part) => sum + part.count, 0);
+    const other = parts.reduce((sum, part) => sum + (part.otherBranches || 0), 0);
+    const where = parts.length > 1
+      ? parts.map(part => `${COMMIT_REPOS[part.repo][0]} — ${part.count}`).join(', ')
+      : COMMIT_REPOS[parts[0].repo][1];
+    return el('tr', {},
+      el('th', { scope: 'row' },
+        el('a', { href: `#${project.id}`, textContent: project.title }),
+        project.submitted ? el('span', { className: 'check', ariaHidden: 'true', title: project.submitted, textContent: ' ✓' }) : null,
+        project.submitted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.submitted.toLowerCase()}` }) : null),
+      el('td', { className: 'count', textContent: total }),
+      el('td', { className: 'where', textContent: other ? `${where} (+${other} вне основной ветки)` : where }),
+    );
+  });
+  const date = window.COMMITS_DATE ? ` Данные на ${window.COMMITS_DATE}.` : '';
+  return el('details', { className: 'commits' },
+    el('summary', { textContent: 'Сколько коммитов сделали команды' }),
+    el('table', {},
+      el('thead', {}, el('tr', {},
+        el('th', { scope: 'col', textContent: 'Проект' }),
+        el('th', { scope: 'col', className: 'count', textContent: 'Коммиты' }),
+        el('th', { scope: 'col', textContent: 'Где' }))),
+      el('tbody', {}, ...rows)),
+    el('p', { className: 'commits-note', textContent: `Коммиты в репозиториях команд на GitHub: основная ветка, как в счётчике на странице репозитория; у сданных проектов (✓) — до сданной версии.${date}` }),
+  );
+}
+
 document.getElementById('students-preview').textContent =
   projects.length ? `${projects.length} ${plural(projects.length, 'проект', 'проекта', 'проектов')}: ${projects.map(p => p.title).join(', ')}` : 'Задание и будущие проекты';
 if (assignment) {
@@ -861,6 +933,8 @@ projects.forEach(project => {
     ),
   ));
 });
+const commits = commitsBlock();
+if (commits) grid.before(commits);
 
 /* FAQ: вопросы по разделам, ответ раскрывается по клику */
 const faqRoot = document.getElementById('faq');

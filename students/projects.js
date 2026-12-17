@@ -14,6 +14,10 @@
 // starred: true — звёздочка в левом верхнем углу карточки.
 // submitted: 'Сдано до дедлайна' — зелёное свечение плитки и плашка с этим текстом в открытой карточке.
 // Сданные проекты стоят первыми, в порядке сдачи: новый сданный проект ставьте сразу после них.
+// commits — коммиты в репозиториях команды на GitHub для скрытого блока «Сколько коммитов сделали команды» над карточками:
+//   [{ repo, count, otherBranches }], repo — 'game' (репозиторий игры), 'miniGame' (мини-игры) или 'project' (общий репозиторий проекта);
+//   count — коммиты основной ветки, как в счётчике на GitHub (у сданных — до сданной версии); otherBranches — сколько ещё только в других ветках.
+//   Дата подсчёта — window.COMMITS_DATE сразу после массива.
 window.PROJECTS = [
   {
     id: 'predel-glubiny',
@@ -56,6 +60,8 @@ window.PROJECTS = [
     release: { label: '«Предел глубины» — играть', url: 'students/predel-glubiny/DepthLimitGame/app/src/' },
     scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    // Коммиты: Seztor/DepthLimitGame и avd1enko/ricochet до сданных версий.
+    commits: [{ repo: 'game', count: 61 }, { repo: 'miniGame', count: 2 }],
   },
   {
     id: 'poslednyaya-liniya',
@@ -107,6 +113,8 @@ window.PROJECTS = [
     release: { label: '«Последняя линия» — играть', url: 'students/poslednyaya-liniya/game/' },
     scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'release'],
+    // Коммиты: KovalevRu/slime-game до сданной версии; ещё 2 — в неслитой ветке copilot/fix-build-and-deploy-job.
+    commits: [{ repo: 'game', count: 22, otherBranches: 2 }],
   },
   {
     id: 'iznanka-zatmeniya',
@@ -148,6 +156,58 @@ window.PROJECTS = [
     release: { label: '«Изнанка затмения» — играть', url: 'students/iznanka-zatmeniya/step3/' },
     scores: { gameplay: 3, algorithms: 1, connection: 0, completion: 0 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    // Коммиты: rrriash/step3 и rrriash/lunar-pairs до сданных версий.
+    commits: [{ repo: 'game', count: 4 }, { repo: 'miniGame', count: 1 }],
+  },
+  {
+    id: 'optima',
+    title: 'ОПТИМА // ТЕТИС-7',
+    submitted: 'Сдано до дедлайна',
+    tagline: 'Инженерная головоломка: возвращаем воду поселениям Тетис-7 — прокладываем трубу, ищем точку опоры и собираем террасу в пределах бюджета.',
+    // Превью — заставка релиза, снятая из копии на сайте (1200×675).
+    cover: 'students/optima/cover.png',
+    coverAlt: 'Заставка игры: пиксельная мастерская с полками, верстаком и чертежом, персонаж в очках у стойки и табличка «ОПТИМА // ТЕТИС-7»',
+    authors: [
+      'Данилова Айаана Васильевна',
+      'Чуприн Сергей Александрович',
+    ],
+    algorithms: [
+      'Муравьиный алгоритм',
+      'Метод ломаных (Пиявского)',
+      'Имитация отжига',
+    ],
+    mechanics: [
+      {
+        rule: 'Муравьиный алгоритм',
+        text: 'После выбора площадки рой прокладывает трубу от истока по клеткам карты с учётом грунта: короткая трасса через ил может оказаться дороже обхода. Игрок ставит маяки, переключает режимы «Разведка» и «Фиксация» и решает, на что потратить ограниченные волны — каждая запускает шесть итераций поиска.',
+      },
+      {
+        rule: 'Метод ломаных',
+        text: 'Трасса разворачивается в отрезок, и на оставленных участках нужно найти дешёвую точку опоры. Игрок оплачивает замеры на границах и пробы внутри; по методу Пиявского игра строит нижнюю оценку и рекомендует следующую точку, а проба рядом с рекомендацией дешевле на 20%. В поздних заказах ограничен разрыв между лучшей пробой и нижней оценкой.',
+      },
+      {
+        rule: 'Отжиг',
+        text: 'На поле 5×5 игрок собирает террасу из оранжереи, опреснителя, солнечного щита, ветробарьера и накопителя: соседства дают бонусы и штрафы. Отжиг предлагает обмен или перемещение модуля и принимает ухудшение с вероятностью exp(−ΔE/T); игрок делает шаги и циклы, закрепляет модули LOCK, нагревает и охлаждает поиск. Сдать можно, когда энергия не выше цели, а температура — не выше 8.',
+      },
+      {
+        rule: 'Связь методов',
+        text: 'Сначала игрок зондирует карту, оставляет перспективные области и ставит площадку. Трасса через оставленные области задаёт интервалы поиска опоры, а опора — ряд, где вода входит на террасу. Стоимость трассы и остаток бюджета входят в энергию террасы, поэтому лишняя проба может улучшить опору, но ухудшить итог. В кампании 15 сюжетных заказов в трёх поселениях и четыре испытания.',
+      },
+    ],
+    design: {
+      label: 'ГДД',
+      view: 'https://github.com/i7ok/play2learn/blob/main/students/optima/optima/docs/GDD.md',
+    },
+    repository: 'https://github.com/i7ok/play2learn/tree/main/students/optima/optima',
+    // Мини-игра шага 1 — «Моти-Тетрис» из того же репозитория.
+    browserGame: { label: '«Моти-Тетрис» — играть', url: 'students/optima/game/mochi-tetris/' },
+    // Релиз — копия репозитория aiaanad/optima на коммите 99b57c6 (17.12.2026) в папке optima.
+    // game — её сборка: tsc --noEmit и vite build (в их конфиге base ./), без папки docs — она есть в копии.
+    release: { label: '«ОПТИМА» — играть', url: 'students/optima/game/release/' },
+    scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
+    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    // Коммиты: aiaanad/optima до сданной версии; ещё 2 — в ветке release.
+    commits: [{ repo: 'project', count: 33, otherBranches: 2 }],
   },
   {
     id: 'teplitsa',
@@ -186,6 +246,7 @@ window.PROJECTS = [
     release: null,
     // Пункты с зелёной галочкой: authors, algorithms, mechanics, design, browserGame, release.
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    commits: [{ repo: 'project', count: 25, otherBranches: 3 }],
   },
   {
     id: 'svetovoy-tseh',
@@ -224,6 +285,7 @@ window.PROJECTS = [
     browserGame: { label: '«Vector Arena» — играть', url: 'https://asmoorr.github.io/Vector-Arena/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    commits: [{ repo: 'miniGame', count: 1 }],
   },
   {
     id: 'nochnaya-smena',
@@ -261,6 +323,7 @@ window.PROJECTS = [
     browserGame: { label: '«Последний рейс» — играть', url: 'https://leonardower.github.io/itmo_mo_project-5sem__2026/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    commits: [{ repo: 'project', count: 63 }],
   },
   {
     id: 'eden-lost-islands',
@@ -296,6 +359,7 @@ window.PROJECTS = [
     browserGame: { label: '«Пинг понг» — играть', url: 'https://blinovapolina.github.io/eden-lost-islands/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    commits: [{ repo: 'project', count: 48, otherBranches: 9 }],
   },
   {
     id: 'apex',
@@ -332,6 +396,7 @@ window.PROJECTS = [
     browserGame: { label: '«Overdrive» — играть', url: 'https://kira-ko.github.io/APEX/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    commits: [{ repo: 'project', count: 12 }],
   },
   {
     id: 'ashen-depths',
@@ -373,17 +438,21 @@ window.PROJECTS = [
     // GDD не утверждён: механики и дизайн не засчитаны.
     done: ['authors', 'algorithms', 'browserGame'],
     failed: ['mechanics', 'design'],
+    commits: [{ repo: 'miniGame', count: 1 }],
   },
 ];
+
+// Когда посчитаны commits — для подписи под скрытым блоком.
+window.COMMITS_DATE = '17 декабря 2026';
 
 // Карточка «Задание»: те же шесть пунктов, что у проекта, но с описанием, что в них нужно указать.
 window.ASSIGNMENT = {
   id: 'zadanie',
   title: 'Задание',
-  tagline: 'Что должно быть в карточке вашего проекта. Начните с названия игры и заполните шесть пунктов.',
+  tagline: 'Что должно быть в карточке вашего проекта. Начните с названия игры и превью карточки — горизонтальной картинки для обложки, например кадра из игры без рамок окна. Затем заполните шесть пунктов.',
   // Пункт — строка или { text, list, note }; в note первая часть выделяется жирным.
   items: {
-    authors: 'ФИО всех участников команды полностью.',
+    authors: 'ФИО всех участников команды полностью, каждый участник — отдельной строкой.',
     algorithms: 'Названия выбранных алгоритмов.',
     mechanics: 'Как правила каждого алгоритма реализованы в механиках игры: что делает игрок и как это связано с шагами алгоритма.',
     design: {
