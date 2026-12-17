@@ -571,7 +571,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-17.1"></script>
+<script src="students/projects.js?v=2026-12-17.2"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -718,7 +718,7 @@ function projectFact(project, key) {
       const design = project.design;
       if (!design) return el('span', { className: 'pending', textContent: 'Пока нет' });
       const links = el('div', { className: 'links' },
-        link(`${design.label} (PDF)`, design.view),
+        link(/\.pdf$/i.test(design.view) ? `${design.label} (PDF)` : design.label, design.view),
         design.page ? link(design.pageLabel || 'Веб-версия', design.page) : null,
         project.repository ? link(project.repositoryLabel || 'Репозиторий', project.repository) : null);
       return design.note ? el('div', {}, links, el('p', { className: 'pending design-note', textContent: design.note })) : links;
