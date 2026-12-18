@@ -14,10 +14,13 @@
 // starred: true — звёздочка в левом верхнем углу карточки.
 // submitted: 'Сдано до дедлайна' — зелёное свечение плитки и плашка с этим текстом в открытой карточке.
 // Сданные проекты стоят первыми, в порядке сдачи: новый сданный проект ставьте сразу после них.
-// commits — коммиты в репозиториях команды на GitHub для скрытого блока «Сколько коммитов сделали команды» над карточками:
-//   [{ repo, count, otherBranches }], repo — 'game' (репозиторий игры), 'miniGame' (мини-игры) или 'project' (общий репозиторий проекта);
+// commits — коммиты в репозиториях команды на GitHub:
+//   [{ repo, count, otherBranches, by }], repo — 'game' (репозиторий игры), 'miniGame' (мини-игры) или 'project' (общий репозиторий проекта);
 //   count — коммиты основной ветки, как в счётчике на GitHub (у сданных — до сданной версии); otherBranches — сколько ещё только в других ветках.
-//   Дата подсчёта — window.COMMITS_DATE сразу после массива.
+//   by — кто из участников сделал эти коммиты: { 'Фамилия Имя': число }, ключ — первые два слова из authors;
+//   участник без коммитов не пишется (у него будет 0), аккаунт, который не удалось сопоставить, — по логину на GitHub.
+//   На сайте коммиты видны, только когда window.SHOW_COMMITS = true (сразу после массива), и только у проектов с релизом и баллами:
+//   в карточке у пункта «Участники» — всего коммитов и у каждого участника его коммиты и доля, над карточками — сводная таблица.
 window.PROJECTS = [
   {
     id: 'predel-glubiny',
@@ -61,7 +64,10 @@ window.PROJECTS = [
     scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
     // Коммиты: Seztor/DepthLimitGame и avd1enko/ricochet до сданных версий.
-    commits: [{ repo: 'game', count: 61 }, { repo: 'miniGame', count: 2 }],
+    commits: [
+      { repo: 'game', count: 61, by: { 'Говоров Павел': 36, 'Авдиенко Данила': 25 } },
+      { repo: 'miniGame', count: 2, by: { 'Авдиенко Данила': 2 } },
+    ],
   },
   {
     id: 'poslednyaya-liniya',
@@ -114,7 +120,7 @@ window.PROJECTS = [
     scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'release'],
     // Коммиты: KovalevRu/slime-game до сданной версии; ещё 2 — в неслитой ветке copilot/fix-build-and-deploy-job.
-    commits: [{ repo: 'game', count: 22, otherBranches: 2 }],
+    commits: [{ repo: 'game', count: 22, otherBranches: 2, by: { 'Ковалев Руслан': 13, 'Чекалкин Семён': 9 } }],
   },
   {
     id: 'iznanka-zatmeniya',
@@ -157,7 +163,10 @@ window.PROJECTS = [
     scores: { gameplay: 3, algorithms: 1, connection: 0, completion: 0 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
     // Коммиты: rrriash/step3 и rrriash/lunar-pairs до сданных версий.
-    commits: [{ repo: 'game', count: 4 }, { repo: 'miniGame', count: 1 }],
+    commits: [
+      { repo: 'game', count: 4, by: { 'Сафонова Арина': 4 } },
+      { repo: 'miniGame', count: 1, by: { 'Сафонова Арина': 1 } },
+    ],
   },
   {
     id: 'optima',
@@ -171,12 +180,18 @@ window.PROJECTS = [
       'Данилова Айаана Васильевна',
       'Чуприн Сергей Александрович',
     ],
+    // Четыре метода — как в их презентации «Четыре метода в проекте террасы».
     algorithms: [
+      'Адаптивное сужение сетки',
       'Муравьиный алгоритм',
       'Метод ломаных (Пиявского)',
       'Имитация отжига',
     ],
     mechanics: [
+      {
+        rule: 'Сужение сетки',
+        text: 'Карта 8×8 скрывает грунт: игрок зондирует клетки в духе «Сапёра» — зонд открывает клетку и её соседей, а счётчик показывает опасных. Затем он оставляет до K перспективных клеток; при уточнении каждая делится на четыре части, и сохранить можно вдвое больше частей. Отброшенные области дальше не исследуются: сужение экономит поиск, но может отрезать удачный участок, поэтому выгодно держать несколько раздельных.',
+      },
       {
         rule: 'Муравьиный алгоритм',
         text: 'После выбора площадки рой прокладывает трубу от истока по клеткам карты с учётом грунта: короткая трасса через ил может оказаться дороже обхода. Игрок ставит маяки, переключает режимы «Разведка» и «Фиксация» и решает, на что потратить ограниченные волны — каждая запускает шесть итераций поиска.',
@@ -191,7 +206,7 @@ window.PROJECTS = [
       },
       {
         rule: 'Связь методов',
-        text: 'Сначала игрок зондирует карту, оставляет перспективные области и ставит площадку. Трасса через оставленные области задаёт интервалы поиска опоры, а опора — ряд, где вода входит на террасу. Стоимость трассы и остаток бюджета входят в энергию террасы, поэтому лишняя проба может улучшить опору, но ухудшить итог. В кампании 15 сюжетных заказов в трёх поселениях и четыре испытания.',
+        text: 'Сужение задаёт площадку и области, через которые пройдёт трасса. Трасса через оставленные области задаёт интервалы поиска опоры, а опора — ряд, где вода входит на террасу. Стоимость трассы и остаток бюджета входят в энергию террасы, поэтому лишняя проба может улучшить опору, но ухудшить итог. В кампании 15 сюжетных заказов в трёх поселениях и четыре испытания.',
       },
     ],
     design: {
@@ -207,7 +222,53 @@ window.PROJECTS = [
     scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
     // Коммиты: aiaanad/optima до сданной версии; ещё 2 — в ветке release.
-    commits: [{ repo: 'project', count: 33, otherBranches: 2 }],
+    commits: [{ repo: 'project', count: 33, otherBranches: 2, by: { 'Данилова Айаана': 25, 'Чуприн Сергей': 8 } }],
+  },
+  {
+    id: 'posledniy-seans',
+    title: 'Последний сеанс',
+    submitted: 'Сдано до дедлайна',
+    tagline: 'Экономическая стратегия про районный кинотеатр: за 90 дней составляем афишу, вкладываемся в рекламу и новые залы, чтобы накопить 100 000 ₽ и продлить аренду.',
+    // Превью — карта района из релиза (демо 61-го дня), снятая с canvas копии на сайте.
+    cover: 'students/posledniy-seans/cover.jpg',
+    coverAlt: 'Изометрическая карта района из игры: кинотеатр «Последний сеанс» в центре, рядом второй зал и стройка третьего, вокруг жилые кварталы и рекламные щиты',
+    authors: [
+      'Востров Илья Анатольевич',
+      'Титор Матвей Андреевич',
+    ],
+    algorithms: [
+      'Динамическое программирование по схеме Беллмана',
+      'Симплекс-метод',
+    ],
+    mechanics: [
+      {
+        rule: 'Беллман',
+        text: 'Игрок ставит фильмы в афишу на завтра: у каждого своя длительность, а спрос зависит от часа начала — семейные фильмы выгоднее днём, остальные вечером. Совладелец Лев с долей 49,9% считает лучшее расписание методом Беллмана: для набора фильмов и часа хранит лучший вклад и решает, закончить ли в этот час фильм или оставить час свободным. Если план игрока отстаёт больше чем на 150 ₽ и 20%, время останавливается: можно исправить афишу, принять вариант Льва или настоять на своём и заплатить компенсацию.',
+      },
+      {
+        rule: 'Симплекс',
+        text: 'С третьего дня игра сама распределяет рекламу между фильмами и каналами — соцсетями и щитами, позже листовками и радио. Игрок задаёт общий бюджет, рабочие часы и зоны; симплекс начинает с нулевого заказа, выбирает улучшающую переменную и по минимальному отношению находит ограничение, которое станет активным. Охват каждого фильма ограничен свободными местами в зале.',
+      },
+      {
+        rule: 'Связь методов',
+        text: 'Сначала симплекс распределяет рекламу для плана игрока, затем Беллман ищет лучшее расписание при этой рекламе, и симплекс заново распределяет её для найденной афиши. Лев сравнивает итоговые прогнозы. Реклама и расписание влияют друг на друга: если реклама заполнит зал на длинном фильме, он может принести больше двух коротких показов.',
+      },
+    ],
+    design: {
+      label: 'Мини-ГДД',
+      view: 'students/posledniy-seans/The-last-sea/gdd/',
+    },
+    repository: 'https://github.com/i7ok/play2learn/tree/main/students/posledniy-seans/The-last-sea',
+    // Мини-игра шага 1 — «Сигналы» из того же репозитория.
+    browserGame: { label: '«Сигналы» — играть', url: 'students/posledniy-seans/The-last-sea/mini/' },
+    // Релиз — копия репозитория WillowRussia/The-last-sea на коммите 7a8d67c (17.12.2026) в папке The-last-sea; сборка не нужна.
+    release: { label: '«Последний сеанс» — играть', url: 'students/posledniy-seans/The-last-sea/release/' },
+    scores: { gameplay: 3, algorithms: 1, connection: 1, completion: 1 },
+    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    // Все 61 коммит — с аккаунта WillowRussia: его профиль на GitHub подписан именем Ильи Вострова.
+    // Второй аккаунт команды (MatoiDev) добавлен в репозиторий соавтором 16.12 и коммитов не делал.
+    // В README команда пишет, что делила работу: Востров — интерфейс и афиша, Титор — реклама и экономика.
+    commits: [{ repo: 'project', count: 61, by: { 'Востров Илья': 61 } }],
   },
   {
     id: 'teplitsa',
@@ -246,7 +307,8 @@ window.PROJECTS = [
     release: null,
     // Пункты с зелёной галочкой: authors, algorithms, mechanics, design, browserGame, release.
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
-    commits: [{ repo: 'project', count: 25, otherBranches: 3 }],
+    // Аккаунт ReeSkaaa без имени на GitHub — по составу команды это Степанова Екатерина.
+    commits: [{ repo: 'project', count: 25, otherBranches: 3, by: { 'Левчук Софья': 17, 'Степанова Екатерина': 8 } }],
   },
   {
     id: 'svetovoy-tseh',
@@ -285,7 +347,7 @@ window.PROJECTS = [
     browserGame: { label: '«Vector Arena» — играть', url: 'https://asmoorr.github.io/Vector-Arena/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
-    commits: [{ repo: 'miniGame', count: 1 }],
+    commits: [{ repo: 'miniGame', count: 1, by: { 'Трикула Артём': 1 } }],
   },
   {
     id: 'nochnaya-smena',
@@ -323,7 +385,7 @@ window.PROJECTS = [
     browserGame: { label: '«Последний рейс» — играть', url: 'https://leonardower.github.io/itmo_mo_project-5sem__2026/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
-    commits: [{ repo: 'project', count: 63 }],
+    commits: [{ repo: 'project', count: 63, by: { 'Левахин Лев': 58, 'Останин Андрей': 5 } }],
   },
   {
     id: 'eden-lost-islands',
@@ -359,7 +421,7 @@ window.PROJECTS = [
     browserGame: { label: '«Пинг понг» — играть', url: 'https://blinovapolina.github.io/eden-lost-islands/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
-    commits: [{ repo: 'project', count: 48, otherBranches: 9 }],
+    commits: [{ repo: 'project', count: 48, otherBranches: 9, by: { 'Блинова Полина': 47, 'Трусова Светлана': 1 } }],
   },
   {
     id: 'apex',
@@ -396,7 +458,7 @@ window.PROJECTS = [
     browserGame: { label: '«Overdrive» — играть', url: 'https://kira-ko.github.io/APEX/mini-game/' },
     release: null,
     done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
-    commits: [{ repo: 'project', count: 12 }],
+    commits: [{ repo: 'project', count: 12, by: { 'Коновалова Кира': 12 } }],
   },
   {
     id: 'ashen-depths',
@@ -438,18 +500,20 @@ window.PROJECTS = [
     // GDD не утверждён: механики и дизайн не засчитаны.
     done: ['authors', 'algorithms', 'browserGame'],
     failed: ['mechanics', 'design'],
-    commits: [{ repo: 'miniGame', count: 1 }],
+    commits: [{ repo: 'miniGame', count: 1, by: { 'Павлов Виталий': 1 } }],
   },
 ];
 
-// Когда посчитаны commits — для подписи под скрытым блоком.
-window.COMMITS_DATE = '17 декабря 2026';
+// Показывать ли коммиты на сайте. Пока false: данные собраны, но их нигде не видно.
+window.SHOW_COMMITS = false;
+// Когда посчитаны commits — для подписи под сводной таблицей.
+window.COMMITS_DATE = '18 декабря 2026';
 
 // Карточка «Задание»: те же шесть пунктов, что у проекта, но с описанием, что в них нужно указать.
 window.ASSIGNMENT = {
   id: 'zadanie',
   title: 'Задание',
-  tagline: 'Что должно быть в карточке вашего проекта. Начните с названия игры и превью карточки — горизонтальной картинки для обложки, например кадра из игры без рамок окна. Затем заполните шесть пунктов.',
+  tagline: 'Что должно быть в карточке вашего проекта. Начните с названия игры и заполните шесть пунктов.',
   // Пункт — строка или { text, list, note }; в note первая часть выделяется жирным.
   items: {
     authors: 'ФИО всех участников команды полностью, каждый участник — отдельной строкой.',
