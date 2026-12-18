@@ -312,6 +312,60 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .submitted-badge { display: inline-flex; align-items: center; gap: .45em; margin: 0 0 1em; padding: .35em .85em; border-radius: 999px; background: #dcf3e3; color: #1d7a42; font-size: .92em; font-weight: 700; }
 .submitted-badge::before { content: "✓"; }
 
+/* Сданный проект со звёздочкой: поверх зелёного свечения — радужная подсветка, из-за плитки вылетают звёздочки.
+   Плитка — свой слой (isolation), поэтому подсветка и звёздочки с z-index: -1 лежат над её тенью, но под обложкой и подписью. */
+@property --rainbow-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+.tile.starred.submitted { isolation: isolate; overflow: visible; }
+.tile.starred.submitted figure { overflow: hidden; border-radius: 17px 17px 0 0; }
+.tile.starred.submitted .tile-body { border-radius: 0 0 17px 17px; }
+.tile.starred.submitted::before, .tile.starred.submitted::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: conic-gradient(from var(--rainbow-turn), #ff5f6d, #ffb347, #ffe94d, #5ee88a, #45c8ff, #7b6cff, #ff6fd8, #ff5f6d);
+  animation: rainbow-turn 6s linear infinite;
+  pointer-events: none;
+}
+/* мягкое радужное сияние вокруг плитки */
+.tile.starred.submitted::before { inset: -7px; border-radius: 25px; filter: blur(12px); opacity: .75; transition: inset .25s ease, opacity .25s ease; }
+/* тонкая радужная рамка вплотную к плитке */
+.tile.starred.submitted::after {
+  inset: -4px;
+  border-radius: 21px;
+  padding: 3px;
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+.tile.starred.submitted:hover::before, .tile.starred.submitted:focus-visible::before { inset: -13px; opacity: .95; }
+@keyframes rainbow-turn { to { --rainbow-turn: 360deg; } }
+.tile .sparkle {
+  position: absolute;
+  z-index: -1;
+  left: var(--x);
+  top: var(--y);
+  color: var(--c);
+  font-size: var(--s);
+  line-height: 1;
+  text-shadow: 0 0 6px var(--c), 0 0 14px rgba(255, 255, 255, .9);
+  opacity: 0;
+  pointer-events: none;
+  animation: sparkle-out var(--t) ease-out var(--delay) infinite;
+}
+.tile .sparkle::before { content: var(--g); }
+/* звёздочки улетают за край окна — обрезаем их там, чтобы не появлялась горизонтальная прокрутка */
+#view-students { overflow-x: clip; }
+@keyframes sparkle-out {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(.4) rotate(0deg); }
+  18%, 65% { opacity: 1; }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.1) rotate(var(--r)); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.starred.submitted::before, .tile.starred.submitted::after { animation: none; }
+  .tile .sparkle { display: none; }
+}
+
 /* Карточка «Задание» — всегда первая в «Работах студентов» */
 .assignment-cover { position: relative; display: grid; place-items: center; margin: 0; overflow: hidden; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
 .tile .assignment-cover { flex: 1 1 auto; min-height: 0; border-bottom: 0; background: linear-gradient(133deg, #390480, #6309c8 58%, #7809c8); }
@@ -628,7 +682,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-18.3"></script>
+<script src="students/projects.js?v=2026-12-18.4"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -974,9 +1028,33 @@ if (assignment) {
     ),
   ));
 }
+/* Звёздочки, которые вылетают из-за плитки сданного проекта со звёздочкой (стили — .sparkle).
+   Каждая стартует чуть внутри края, под обложкой, и улетает наружу; задержки отрицательные — анимация идёт сразу. */
+const SPARKLE_COLORS = ['#ffd43b', '#fff3b0', '#ffffff', '#ff7ac8', '#5fd4ff', '#a98bff', '#6ee7a0', '#ffb347'];
+function sparkles(count = 24) {
+  const rand = (min, max) => min + Math.random() * (max - min);
+  return Array.from({ length: count }, (_, i) => {
+    const side = i % 4;                           // по кругу: сверху, справа, снизу, слева
+    const along = `${rand(4, 96).toFixed(1)}%`;   // место на стороне
+    const out = rand(26, 58), drift = rand(-16, 16);
+    const [x, y, dx, dy] = [
+      [along, '10px', drift, -out],
+      ['calc(100% - 10px)', along, out, drift],
+      [along, 'calc(100% - 10px)', drift, out],
+      ['10px', along, -out, drift],
+    ][side];
+    const t = rand(2.2, 3.8);
+    const style = `--x: ${x}; --y: ${y}; --dx: ${dx.toFixed(0)}px; --dy: ${dy.toFixed(0)}px; --r: ${rand(-160, 160).toFixed(0)}deg;`
+      + ` --s: ${rand(12, 24).toFixed(0)}px; --t: ${t.toFixed(2)}s; --delay: ${(-rand(0, t)).toFixed(2)}s;`
+      + ` --c: ${SPARKLE_COLORS[Math.floor(rand(0, SPARKLE_COLORS.length))]}; --g: "${Math.random() < .3 ? '★' : '✦'}";`;
+    // Знак звёздочки — в CSS (::before), чтобы его не было в тексте кнопки.
+    return el('span', { className: 'sparkle', ariaHidden: 'true', style });
+  });
+}
 projects.forEach(project => {
   const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred', project.submitted && 'submitted'].filter(Boolean).join(' ');
   grid.append(el('button', { className: classes, type: 'button', onclick: () => openProject(project) },
+    ...(project.starred && project.submitted ? sparkles() : []),
     project.starred ? el('span', { className: 'star', ariaHidden: 'true', textContent: '★' }) : null,
     el('figure', {}, el('img', { src: project.cover, alt: '', loading: 'lazy', decoding: 'async' }),
       ...(project.restricted ? tapes(project.restricted) : [])),

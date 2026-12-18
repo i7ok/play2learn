@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#03070b">
+<title>Чашка Петри — браузерная игра</title>
+<meta name="description" content="Расти, поедая тех, кто меньше, и не попадись тем, кто больше.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700;800&family=Unbounded:wght@600;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#03070b;
+  --ink:#e8f4ff;
+  --muted:#8fa6b8;
+  --line:rgba(160,215,255,.16);
+  --panel:rgba(7,18,27,.74);
+  --accent:#5ff2c8;
+  --danger:#ff5d73;
+  --display:"Unbounded", system-ui, sans-serif;
+  --body:"Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--body);-webkit-user-select:none;user-select:none;touch-action:none;-webkit-tap-highlight-color:transparent}
+canvas#game{position:fixed;inset:0;width:100%;height:100%;display:block;cursor:crosshair}
+.hidden{display:none !important}
+button{font-family:inherit}
+
+/* ---------- HUD ---------- */
+#hud{position:fixed;inset:0;pointer-events:none;z-index:1}
+.stats{position:absolute;top:16px;left:18px;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+.stats small{display:block;margin-bottom:6px;font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.stats .mass{font:800 30px/1 var(--display);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.stats .rank{margin-top:7px;color:var(--muted);font-weight:700;font-size:14px}
+.board{position:absolute;top:14px;right:14px;width:214px;padding:12px 14px 10px;background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.board h3{margin:0 0 8px;font:700 11px var(--body);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.board ol{margin:0;padding:0;list-style:none;font-size:14px;font-weight:700}
+.board li{display:flex;gap:8px;align-items:baseline;padding:2px 0;white-space:nowrap}
+.board .n{width:20px;flex:none;color:var(--muted);font-variant-numeric:tabular-nums}
+.board .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
+.board .m{color:var(--muted);font-weight:600;font-size:12px;font-variant-numeric:tabular-nums}
+.board li.me .nm{color:var(--accent)}
+.board li.sep{justify-content:center;color:var(--muted);line-height:.7}
+#minimap{position:absolute;left:14px;bottom:14px;width:132px;height:132px}
+.hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);padding:9px 16px;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:13px;color:var(--muted);white-space:nowrap;opacity:0;transition:opacity .8s}
+.hint.show{opacity:1}
+.hint b{color:var(--ink)}
+.toast{position:absolute;left:50%;top:20%;transform:translate(-50%,-30%);width:90%;font:800 clamp(18px,3vw,30px)/1.15 var(--display);text-align:center;color:var(--accent);text-shadow:0 0 28px rgba(95,242,200,.5);opacity:0;transition:opacity .4s,transform .4s}
+.toast.show{opacity:1;transform:translate(-50%,-60%)}
+.icon-btn{pointer-events:auto;position:absolute;right:14px;bottom:14px;width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:18px;cursor:pointer}
+.icon-btn:hover{border-color:rgba(160,215,255,.4)}
+
+/* ---------- touch ---------- */
+#touch{position:fixed;right:18px;bottom:72px;z-index:2;display:flex;flex-direction:column;gap:14px}
+#touch button{width:74px;height:74px;border-radius:50%;border:2px solid rgba(160,215,255,.35);background:rgba(7,18,27,.62);color:var(--ink);font:800 12px var(--body);touch-action:none}
+#touch button:active{background:rgba(95,242,200,.2);border-color:var(--accent)}
+
+/* ---------- overlays ---------- */
+.overlay{position:fixed;inset:0;z-index:3;display:grid;place-items:center;padding:20px;overflow:auto;background:radial-gradient(ellipse at center,rgba(3,7,11,.25),rgba(3,7,11,.82))}
+.card{width:min(440px,100%);padding:28px 28px 22px;background:rgba(7,16,24,.8);border:1px solid var(--line);border-radius:22px;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 30px 80px rgba(0,0,0,.55)}
+.card.small{width:min(340px,100%);text-align:center}
+.eyebrow{margin-bottom:10px;font:700 11px var(--body);letter-spacing:.18em;text-transform:uppercase;color:var(--accent)}
+.eyebrow.danger{color:var(--danger)}
+h1{margin:0 0 12px;font:900 clamp(40px,9vw,58px)/.92 var(--display);letter-spacing:-.035em}
+h1 span{color:transparent;-webkit-text-stroke:1.6px var(--accent)}
+h2{margin:0 0 8px;font:800 30px/1.05 var(--display);letter-spacing:-.02em}
+.lead{margin:0 0 20px;color:var(--muted);font-size:15px;line-height:1.45}
+.lead b{color:var(--ink)}
+.field{display:flex;align-items:center;gap:12px;margin:0 0 12px}
+.field>span{width:66px;flex:none;font-size:11px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.12em}
+input{flex:1;min-width:0;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:var(--ink);font:700 16px var(--body);outline:none;-webkit-user-select:text;user-select:text}
+input:focus{border-color:var(--accent)}
+input::placeholder{color:rgba(143,166,184,.6)}
+.swatches{display:flex;gap:7px;flex-wrap:wrap}
+.swatches button{width:22px;height:22px;padding:0;border-radius:50%;border:2px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(0,0,0,.35);transition:transform .12s}
+.swatches button.on{border-color:#fff;transform:scale(1.15)}
+.seg{display:flex;flex:1;padding:3px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.seg button{flex:1;padding:8px 4px;border:0;border-radius:9px;background:none;color:var(--muted);font-weight:700;font-size:13px;cursor:pointer}
+.seg button.on{background:rgba(95,242,200,.14);color:var(--accent)}
+.primary,.ghost{padding:15px;border-radius:14px;font:800 16px var(--display);letter-spacing:.01em;cursor:pointer;transition:transform .12s,box-shadow .2s,border-color .2s}
+.primary{width:100%;margin-top:8px;border:0;background:var(--accent);color:#03221a;box-shadow:0 8px 30px rgba(95,242,200,.25)}
+.primary:hover{transform:translateY(-1px);box-shadow:0 10px 36px rgba(95,242,200,.4)}
+.ghost{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink)}
+.ghost:hover{border-color:rgba(160,215,255,.45)}
+.primary:focus-visible,.ghost:focus-visible,.seg button:focus-visible,.swatches button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.row{display:flex;gap:10px;margin-top:16px}
+.row .primary{margin-top:0}
+.keys{display:flex;flex-wrap:wrap;gap:7px 14px;margin:16px 0 0;padding:0;list-style:none;font-size:12.5px;color:var(--muted)}
+kbd{display:inline-block;margin-right:4px;padding:2px 7px;border-radius:6px;border:1px solid var(--line);background:rgba(255,255,255,.05);color:var(--ink);font:700 11.5px var(--body)}
+.best{margin-top:14px;font-size:13px;color:var(--muted)}
+.best b{color:var(--ink)}
+.credit{position:fixed;bottom:12px;left:0;right:0;text-align:center;font-size:12px;color:rgba(143,166,184,.55);pointer-events:none}
+.results{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:4px 0 4px}
+.results div{padding:12px 14px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid var(--line)}
+.results small{display:block;margin-bottom:4px;font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.1em}
+.results b{font:800 22px var(--display);font-variant-numeric:tabular-nums}
+.record{margin-top:12px;padding:9px;border-radius:12px;background:rgba(95,242,200,.1);text-align:center;font:800 14px var(--display);color:var(--accent)}
+
+@media (max-width:640px){
+  .board{width:158px;padding:9px 11px 8px}
+  .board ol{font-size:12px}
+  .board .m{display:none}
+  .board li:nth-child(n+6):not(.me):not(.sep){display:none}
+  .stats .mass{font-size:24px}
+  #minimap{width:96px;height:96px}
+  .hint{white-space:normal;width:86%;text-align:center;bottom:auto;top:200px}
+}
+@media (pointer:coarse){ .keys{display:none} }
+</style>
+</head>
+<body>
+<canvas id="game" aria-label="Игровое поле"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="stats">
+    <small>Масса</small>
+    <div class="mass" id="massVal">0</div>
+    <div class="rank" id="rankVal"></div>
+  </div>
+  <div class="board"><h3>Лидеры чашки</h3><ol id="board"></ol></div>
+  <canvas id="minimap"></canvas>
+  <div class="hint" id="hint"></div>
+  <div class="toast" id="toast"></div>
+  <button class="icon-btn" id="sound" title="Звук (M)" aria-label="Звук">🔊</button>
+</div>
+
+<div id="touch" class="hidden">
+  <button id="tSplit" aria-label="Деление">Деление</button>
+  <button id="tEject" aria-label="Выброс массы">Выброс</button>
+</div>
+
+<div id="menu" class="overlay">
+  <div class="card">
+    <div class="eyebrow">Браузерная игра</div>
+    <h1>Чашка<br><span>Петри</span></h1>
+    <p class="lead">Ешь тех, кто меньше. Убегай от тех, кто больше. Стань главным организмом в чашке.</p>
+    <label class="field"><span>Имя</span><input id="nick" maxlength="16" placeholder="Клетка" autocomplete="off" spellcheck="false"></label>
+    <div class="field"><span>Цвет</span><div id="swatches" class="swatches"></div></div>
+    <div class="field"><span>Соседи</span>
+      <div class="seg" id="diff">
+        <button type="button" data-d="calm">Мирные</button>
+        <button type="button" data-d="normal">Обычные</button>
+        <button type="button" data-d="hard">Хищные</button>
+      </div>
+    </div>
+    <button id="play" class="primary" type="button">Играть</button>
+    <ul class="keys">
+      <li><kbd>Мышь</kbd>движение</li>
+      <li><kbd>Пробел</kbd>деление</li>
+      <li><kbd>W</kbd>выброс массы</li>
+      <li><kbd>Esc</kbd>пауза</li>
+    </ul>
+    <div class="best" id="best"></div>
+  </div>
+  <div class="credit">По мотивам agar.io</div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="card small">
+    <h2>Пауза</h2>
+    <p class="lead" style="margin-bottom:0">Чашка подождёт.</p>
+    <div class="row"><button id="resume" class="primary" type="button">Продолжить</button><button id="quit" class="ghost" type="button">Меню</button></div>
+  </div>
+</div>
+
+<div id="death" class="overlay hidden">
+  <div class="card">
+    <div class="eyebrow danger">Конец игры</div>
+    <h2>Тебя съели</h2>
+    <p class="lead" id="deathBy"></p>
+    <div class="results">
+      <div><small>Макс. масса</small><b id="dMass">0</b></div>
+      <div><small>Время жизни</small><b id="dTime">0:00</b></div>
+      <div><small>Съедено клеток</small><b id="dKills">0</b></div>
+      <div><small>Лучшее место</small><b id="dRank">—</b></div>
+    </div>
+    <div class="record hidden" id="dRecord">Новый рекорд!</div>
+    <div class="row"><button id="again" class="primary" type="button">Ещё раз</button><button id="toMenu" class="ghost" type="button">Меню</button></div>
+  </div>
+</div>
+
+<noscript><p style="position:fixed;inset:0;display:grid;place-items:center">Для игры нужен JavaScript.</p></noscript>
+
+<script>
+'use strict';
+(() => {
+// =====================================================================
+//  Константы и настройки
+// =====================================================================
+const TAU = Math.PI * 2;
+const $ = id => document.getElementById(id);
+const canvas = $('game');
+const ctx = canvas.getContext('2d');
+const mini = $('minimap');
+const mctx = mini.getContext('2d');
+
+const WORLD_R = 2400;          // радиус чашки
+const FOOD_TARGET = 1500;      // сколько еды лежит в чашке
+const VIRUS_TARGET = 14;
+const VIRUS_MASS = 100;
+const START_MASS = 12;
+const MIN_SPLIT = 36;          // минимальная масса для деления
+const MIN_EJECT = 32;          // минимальная масса для выброса
+const EJECT_LOSS = 14;
+const EJECT_MASS = 12;
+const MAX_CELLS = 16;          // максимум кусочков у одного игрока
+const EAT_RATIO = 1.25;        // во сколько раз надо быть больше, чтобы съесть
+const MAX_MASS = 20000;
+
+const PALETTE = ['#ff5d73','#ff8f5a','#ffc547','#f4ee6a','#7cf29a','#3ee0d0','#4cc3ff','#7d8cff','#c77dff','#ff7ad9'];
+const VIRUS_COLOR = '#86ff6e';
+const FONT_DISPLAY = '"Unbounded", system-ui, sans-serif';
+
+const DIFF = {
+  calm:   { bots: 14, aggr: 0.55, caution: 1.25, splitAttack: 0,    think: [0.28, 0.45] },
+  normal: { bots: 20, aggr: 1.0,  caution: 1.0,  splitAttack: 0.35, think: [0.16, 0.30] },
+  hard:   { bots: 26, aggr: 1.45, caution: 0.85, splitAttack: 0.8,  think: [0.10, 0.20] },
+};
+
+const BOT_NAMES = [
+  'Амёба','Инфузория','Эвглена','Тихоходка','Вольвокс','Хлорелла','Бацилла','Спирилла',
+  'Дрожжинка','Плесень','Лактобацилла','Кокк','Диатомея','Радиолярия','Слизевик',
+  'Фораминифера','Митохондрия','Хламидомонада','Парамеция','Вибрион','Коловратка',
+  'Нематода','Цианобактерия','Архея','Сенная палочка','Бифидобактерия','Пеницилл',
+  'Ресничник','Жгутиконосец','Солнечник','Гидра','Планктон','Профессор Амёба',
+  'Голодный','Ам-ням','Клетка 2.0','Скользкий','Мистер Кокк','Спора','Диплококк'
+];
+
+// ---------- утилиты ----------
+const rand = (a, b) => a + Math.random() * (b - a);
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rFor = m => 10 * Math.sqrt(m);                         // радиус из массы
+const speedFor = m => Math.max(45, 600 * Math.pow(m, -0.33)); // чем больше — тем медленнее
+const mergeTime = m => 7 + m * 0.007;                         // секунд до слияния после деления
+const esc = s => String(s).replace(/[&<>"']/g, ch => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[ch]));
+const fmtTime = s => { s = Math.floor(s); return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; };
+const rgbaCache = new Map();
+function rgba(hex, a) {
+  const key = hex + a;
+  let v = rgbaCache.get(key);
+  if (!v) {
+    const n = parseInt(hex.slice(1), 16);
+    v = `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`;
+    rgbaCache.set(key, v);
+  }
+  return v;
+}
+function randInDisc(R) {
+  const r = R * Math.sqrt(Math.random()), a = Math.random() * TAU;
+  return { x: Math.cos(a) * r, y: Math.sin(a) * r };
+}
+
+// ---------- сохранения (localStorage может быть недоступен) ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* ignore */ } },
+};
+const settings = Object.assign({ name: '', color: PALETTE[5], diff: 'normal', muted: false }, store.get('petri.settings', {}));
+if (!PALETTE.includes(settings.color)) settings.color = PALETTE[5];
+if (!DIFF[settings.diff]) settings.diff = 'normal';
+const saveSettings = () => store.set('petri.settings', settings);
+let best = Number(store.get('petri.best', 0)) || 0;
+
+// =====================================================================
+//  Состояние мира
+// =====================================================================
+let W = 0, H = 0, DPR = 1;
+let state = 'menu';            // menu | play | pause | dying | dead
+let time = 0;
+let cfg = DIFF[settings.diff];
+let foods = [], cells = [], viruses = [], ejects = [], owners = [], particles = [], pendingBots = [];
+let player = null, stats = null;
+let usedNames = new Set();
+let nextVirusAt = 0, dyingTimer = 0, hudTimer = 0, hintTimer = 0;
+const cam = { x: 0, y: 0, z: 1 };
+const mouse = { x: innerWidth / 2, y: innerHeight / 2 };
+const keys = { eject: false };
+const isTouch = matchMedia('(pointer: coarse)').matches;
+
+// ---------- пространственная сетка для еды ----------
+const GCELL = 160;
+const GN = Math.ceil(WORLD_R * 2 / GCELL) + 2;
+const GOFF = GN >> 1;
+const grid = Array.from({ length: GN * GN }, () => []);
+const gi = v => clamp(Math.floor(v / GCELL) + GOFF, 0, GN - 1);
+function rebuildGrid() {
+  for (let i = 0; i < grid.length; i++) grid[i].length = 0;
+  for (const f of foods) if (!f.dead) grid[gi(f.y) * GN + gi(f.x)].push(f);
+}
+function forFood(x, y, r, fn) {
+  const x0 = gi(x - r), x1 = gi(x + r), y0 = gi(y - r), y1 = gi(y + r);
+  for (let gy = y0; gy <= y1; gy++) {
+    const row = gy * GN;
+    for (let gx = x0; gx <= x1; gx++) {
+      const b = grid[row + gx];
+      for (let i = 0; i < b.length; i++) fn(b[i]);
+    }
+  }
+}
+
+// =====================================================================
+//  Создание сущностей
+// =====================================================================
+function placeFood(f) {
+  const p = randInDisc(WORLD_R - 20);
+  const roll = Math.random();
+  f.x = p.x; f.y = p.y;
+  f.mass = roll < 0.72 ? 1 : roll < 0.95 ? 2 : 4;
+  f.r = 5 + f.mass * 1.6;
+  f.ci = (Math.random() * PALETTE.length) | 0;
+  f.phase = Math.random() * TAU;
+  f.dead = false;
+}
+function makeFoods() {
+  foods = [];
+  for (let i = 0; i < FOOD_TARGET; i++) { const f = {}; placeFood(f); foods.push(f); }
+}
+function makeOwner(name, color, isPlayer) {
+  const o = { name, color, isPlayer, cells: [], tx: 0, ty: 0, total: 0, think: 0,
+    wander: Math.random() * TAU, splitCd: 0, ejectCd: 0, aggr: 1, caution: 1, killer: null, shieldUntil: 0 };
+  owners.push(o);
+  return o;
+}
+function makeCell(o, x, y, mass) {
+  const c = { owner: o, x, y, mass, r: rFor(mass), dr: rFor(mass), vx: 0, vy: 0,
+    mergeAt: 0, noSelf: 0, phase: Math.random() * TAU, dead: false };
+  o.cells.push(c);
+  cells.push(c);
+  return c;
+}
+function safeSpot(r) {
+  let bestP = null, bestScore = -Infinity;
+  for (let i = 0; i < 24; i++) {
+    const p = randInDisc(WORLD_R - r - 80);
+    let s = Infinity;
+    for (const c of cells) {
+      if (c.mass < 25) continue;
+      const d = Math.hypot(c.x - p.x, c.y - p.y) - c.r * 1.6;
+      if (d < s) s = d;
+    }
+    for (const v of viruses) {
+      const d = Math.hypot(v.x - p.x, v.y - p.y) - v.r - r;
+      if (d < s) s = d;
+    }
+    if (s > bestScore) { bestScore = s; bestP = p; }
+    if (s > 900) break;
+  }
+  return bestP;
+}
+function pickName() {
+  const free = BOT_NAMES.filter(n => !usedNames.has(n));
+  const n = free.length ? free[(Math.random() * free.length) | 0] : 'Клетка ' + ((Math.random() * 900 + 100) | 0);
+  usedNames.add(n);
+  return n;
+}
+function spawnBot(initial) {
+  const o = makeOwner(pickName(), PALETTE[(Math.random() * PALETTE.length) | 0], false);
+  o.aggr = cfg.aggr * rand(0.7, 1.3);
+  o.caution = cfg.caution * rand(0.8, 1.25);
+  o.think = rand(0, 0.3);
+  const m = initial ? START_MASS + Math.pow(Math.random(), 2.5) * 70 : START_MASS + Math.random() * 14;
+  const p = safeSpot(rFor(m));
+  const c = makeCell(o, p.x, p.y, m);
+  c.dr = 0;
+  o.tx = p.x; o.ty = p.y; o.total = m;
+  return o;
+}
+function makeVirus(x, y) {
+  const v = { x, y, mass: VIRUS_MASS, r: rFor(VIRUS_MASS), dr: 0, vx: 0, vy: 0, feeds: 0,
+    rot: Math.random() * TAU, dead: false, isVirus: true };
+  viruses.push(v);
+  return v;
+}
+function spawnVirus() {
+  for (let i = 0; i < 20; i++) {
+    const p = randInDisc(WORLD_R - 200);
+    let ok = true;
+    for (const c of cells) if (Math.hypot(c.x - p.x, c.y - p.y) < c.r + 220) { ok = false; break; }
+    if (ok) for (const v of viruses) if (Math.hypot(v.x - p.x, v.y - p.y) < 420) { ok = false; break; }
+    if (ok) { makeVirus(p.x, p.y); return; }
+  }
+}
+function resetWorld() {
+  cfg = DIFF[settings.diff];
+  cells = []; owners = []; viruses = []; ejects = []; particles = []; pendingBots = [];
+  usedNames = new Set();
+  player = null;
+  makeFoods();
+  for (let i = 0; i < VIRUS_TARGET; i++) spawnVirus();
+  for (let i = 0; i < cfg.bots; i++) spawnBot(true);
+}
+
+// =====================================================================
+//  Действия: деление, выброс массы, поедание
+// =====================================================================
+function split(o) {
+  if (!o || !o.cells.length) return;
+  const list = o.cells.slice().sort((a, b) => b.mass - a.mass);
+  let did = false;
+  for (const c of list) {
+    if (o.cells.length >= MAX_CELLS) break;
+    if (c.mass < MIN_SPLIT) continue;
+    let dx = o.tx - c.x, dy = o.ty - c.y, d = Math.hypot(dx, dy);
+    if (d < 1) { dx = Math.cos(c.phase); dy = Math.sin(c.phase); d = 1; }
+    dx /= d; dy /= d;
+    const half = c.mass / 2;
+    c.mass = half; c.r = rFor(half);
+    const n = makeCell(o, c.x + dx * c.r * 0.2, c.y + dy * c.r * 0.2, half);
+    const v0 = (180 + n.r * 3.5) * 5;
+    n.vx = dx * v0; n.vy = dy * v0;
+    const mt = time + mergeTime(half * 2);
+    c.mergeAt = Math.max(c.mergeAt, mt);
+    n.mergeAt = mt;
+    c.noSelf = n.noSelf = time + 0.35;
+    did = true;
+  }
+  if (did && o === player) audio.split();
+}
+
+function eject(o) {
+  let did = false;
+  for (const c of o.cells) {
+    if (c.mass < MIN_EJECT) continue;
+    let dx = o.tx - c.x, dy = o.ty - c.y;
+    const ang = (Math.abs(dx) + Math.abs(dy) < 1 ? c.phase : Math.atan2(dy, dx)) + (Math.random() - 0.5) * 0.2;
+    c.mass -= EJECT_LOSS; c.r = rFor(c.mass);
+    ejects.push({
+      x: c.x + Math.cos(ang) * (c.r + 14), y: c.y + Math.sin(ang) * (c.r + 14),
+      vx: Math.cos(ang) * 900, vy: Math.sin(ang) * 900,
+      mass: EJECT_MASS, r: rFor(EJECT_MASS), color: o.color, owner: o, born: time, dead: false,
+    });
+    did = true;
+  }
+  if (ejects.length > 300) ejects.splice(0, ejects.length - 300);
+  if (did && o === player) audio.eject();
+}
+
+function eatCell(a, b) {
+  a.mass = Math.min(MAX_MASS, a.mass + b.mass);
+  b.dead = true;
+  burst(b.x, b.y, b.owner.color, b.r);
+  if (a.owner === player) { stats.kills++; audio.eat(); }
+  if (b.owner === player) player.killer = a.owner;
+}
+
+function feedVirus(v, e) {
+  v.feeds++;
+  v.mass = VIRUS_MASS + v.feeds * 6;
+  v.r = rFor(v.mass);
+  if (v.feeds >= 7) {
+    v.feeds = 0; v.mass = VIRUS_MASS; v.r = rFor(VIRUS_MASS);
+    if (viruses.length < 30) {
+      let dx = e.vx, dy = e.vy;
+      if (Math.abs(dx) + Math.abs(dy) < 5) { dx = v.x - e.x; dy = v.y - e.y; }
+      const d = Math.hypot(dx, dy) || 1;
+      const nv = makeVirus(v.x + dx / d * v.r, v.y + dy / d * v.r);
+      nv.dr = v.r;
+      nv.vx = dx / d * 780; nv.vy = dy / d * 780;
+    }
+  }
+}
+
+// клетка, которая больше вируса, съедает его и разлетается на кусочки
+function popCell(c, v) {
+  c.mass = Math.min(MAX_MASS, c.mass + v.mass);
+  const o = c.owner;
+  burst(v.x, v.y, VIRUS_COLOR, v.r);
+  if (o === player) audio.pop();
+  let pieces = Math.min(MAX_CELLS - o.cells.length, 12);
+  while (pieces > 0 && c.mass * 0.6 / pieces < 10) pieces--;
+  if (pieces <= 0) return;
+  const pm = c.mass * 0.6 / pieces;
+  const totalBefore = c.mass;
+  c.mass -= pm * pieces; c.r = rFor(c.mass);
+  const mt = time + mergeTime(totalBefore);
+  c.mergeAt = Math.max(c.mergeAt, mt);
+  c.noSelf = time + 0.3;
+  const a0 = Math.random() * TAU;
+  for (let i = 0; i < pieces; i++) {
+    const a = a0 + i / pieces * TAU;
+    const n = makeCell(o, c.x, c.y, pm);
+    const v0 = (160 + n.r * 3) * 5;
+    n.vx = Math.cos(a) * v0; n.vy = Math.sin(a) * v0;
+    n.mergeAt = mt; n.noSelf = time + 0.3;
+  }
+}
+
+function contain(c, k) {
+  const d = Math.hypot(c.x, c.y), lim = WORLD_R - c.r * k;
+  if (d > lim && d > 0) {
+    const s = lim / d;
+    c.x *= s; c.y *= s;
+    if (c.vx || c.vy) {
+      const nx = c.x / lim, ny = c.y / lim, dot = c.vx * nx + c.vy * ny;
+      if (dot > 0) { c.vx -= nx * dot * 1.6; c.vy -= ny * dot * 1.6; }
+    }
+  }
+}
+
+function burst(x, y, color, r) {
+  const n = Math.min(16, 6 + ((r / 12) | 0));
+  for (let i = 0; i < n; i++) {
+    const a = Math.random() * TAU, s = rand(60, 220) + r * 0.8;
+    particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: rand(0.4, 0.8), max: 0.8, color, r: rand(2, 4) + r * 0.05 });
+  }
+  if (particles.length > 400) particles.splice(0, particles.length - 400);
+}
+
+// =====================================================================
+//  ИИ ботов: убегать от крупных, догонять мелких, собирать еду
+// =====================================================================
+function botThink(b) {
+  const cs = b.cells;
+  let main = cs[0], cx = 0, cy = 0, sm = 0;
+  for (const c of cs) { if (c.mass > main.mass) main = c; cx += c.x * c.mass; cy += c.y * c.mass; sm += c.mass; }
+  cx /= sm; cy /= sm;
+  const mm = main.mass, mr = main.r;
+  const vision = Math.min(1900, 520 + mr * 3.2);
+  let fx = 0, fy = 0, threat = 0, prey = null, preyW = 0;
+
+  for (const o of cells) {
+    if (o.owner === b || o.dead) continue;
+    const dx = o.x - cx, dy = o.y - cy;
+    const d = Math.hypot(dx, dy) || 1;
+    const edge = Math.max(0, d - o.r - mr);
+    if (edge > vision) continue;
+    if (o.mass > mm * EAT_RATIO) {                        // угроза
+      let range = (220 + o.r * 1.2) * b.caution;
+      if (o.mass * 0.5 > mm * EAT_RATIO) range += 140 + o.r * 1.6; // может догнать делением
+      if (edge < range) {
+        const w = Math.pow(1 - edge / range, 2) * 5 * b.caution;
+        fx -= dx / d * w; fy -= dy / d * w;
+        if (w > threat) threat = w;
+      }
+    } else if (mm > o.mass * EAT_RATIO && o.owner.shieldUntil <= time) { // добыча
+      const w = b.aggr * clamp(o.mass / Math.max(8, mm * 0.15), 0.35, 3) * (1 - edge / vision) * 1.6;
+      if (w > preyW) { preyW = w; prey = o; }
+    }
+  }
+
+  if (prey && threat < 2.5) {
+    const dx = prey.x - cx, dy = prey.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (cfg.splitAttack > 0 && cs.length === 1 && b.splitCd <= 0 && mm >= MIN_SPLIT &&
+        mm * 0.5 > prey.mass * EAT_RATIO && threat < 0.5 && d < 150 + mr * 2.8) {
+      if (Math.random() < cfg.splitAttack) {
+        b.tx = prey.x; b.ty = prey.y;
+        split(b);
+        b.splitCd = rand(4, 8);
+        return;
+      }
+      b.splitCd = 0.8;
+    }
+    fx += dx / d * preyW; fy += dy / d * preyW;
+  }
+
+  // еда: тянет к ближайшим и самым плотным скоплениям
+  const fr = 360 + mr;
+  let ffx = 0, ffy = 0;
+  forFood(cx, cy, fr, f => {
+    if (f.dead) return;
+    const dx = f.x - cx, dy = f.y - cy, d2 = dx * dx + dy * dy;
+    if (d2 > fr * fr) return;
+    const d = Math.sqrt(d2) + 1, w = f.mass / ((d + 30) * (d + 30));
+    ffx += dx / d * w; ffy += dy / d * w;
+  });
+  const fl = Math.hypot(ffx, ffy);
+  if (fl > 0) { const fw = mm > 500 ? 0.5 : 1; fx += ffx / fl * fw; fy += ffy / fl * fw; }
+
+  // вирусы: крупным — обходить, мелким под угрозой — прятаться
+  let shelter = null, shelterD = Infinity;
+  for (const v of viruses) {
+    const dx = v.x - cx, dy = v.y - cy, d = Math.hypot(dx, dy) || 1;
+    if (mm >= v.mass * 1.33) {
+      const range = mr + v.r + 90;
+      if (d < range) { const w = (1 - d / range) * 4; fx -= dx / d * w; fy -= dy / d * w; }
+    } else if (threat > 1 && d < 520 && d < shelterD) { shelter = v; shelterD = d; }
+  }
+  if (shelter) {
+    const dx = shelter.x - cx, dy = shelter.y - cy, d = Math.hypot(dx, dy) || 1;
+    fx += dx / d * 1.6; fy += dy / d * 1.6;
+  }
+
+  // стенки чашки
+  const D = Math.hypot(cx, cy), margin = 260 + mr;
+  if (D > WORLD_R - margin) {
+    const w = (D - (WORLD_R - margin)) / margin * 4;
+    fx -= cx / D * w; fy -= cy / D * w;
+  }
+
+  // блуждание, если делать нечего
+  b.wander += rand(-0.5, 0.5);
+  if (Math.hypot(fx, fy) < 0.25) { fx += Math.cos(b.wander) * 0.5; fy += Math.sin(b.wander) * 0.5; }
+  const L = Math.hypot(fx, fy) || 1;
+  b.tx = cx + fx / L * 600;
+  b.ty = cy + fy / L * 600;
+}
+
+// =====================================================================
+//  Обновление мира
+// =====================================================================
+function update(dt) {
+  time += dt;
+  rebuildGrid();
+
+  // цели движения
+  for (const o of owners) {
+    if (!o.cells.length) continue;
+    o.splitCd -= dt; o.ejectCd -= dt;
+    if (o.isPlayer) {
+      if (state === 'play') {
+        o.tx = cam.x + (mouse.x - W / 2) / cam.z;
+        o.ty = cam.y + (mouse.y - H / 2) / cam.z;
+      }
+    } else if ((o.think -= dt) <= 0) {
+      botThink(o);
+      o.think = rand(cfg.think[0], cfg.think[1]);
+    }
+  }
+  if (state === 'play' && keys.eject && player.cells.length && player.ejectCd <= 0) {
+    eject(player);
+    player.ejectCd = 0.085;
+  }
+
+  // движение клеток
+  const boostDecay = Math.exp(-5 * dt);
+  for (const c of cells) {
+    const o = c.owner;
+    const dx = o.tx - c.x, dy = o.ty - c.y, d = Math.hypot(dx, dy);
+    if (d > 1) {
+      const sp = speedFor(c.mass) * Math.min(1, d / Math.max(24, c.r * 0.5)) * dt;
+      c.x += dx / d * sp; c.y += dy / d * sp;
+    }
+    if (c.vx || c.vy) {
+      c.x += c.vx * dt; c.y += c.vy * dt;
+      c.vx *= boostDecay; c.vy *= boostDecay;
+      if (c.vx * c.vx + c.vy * c.vy < 25) c.vx = c.vy = 0;
+    }
+    if (c.mass > 150) c.mass -= c.mass * 0.002 * dt;   // крупные медленно «худеют»
+    c.r = rFor(c.mass);
+    contain(c, 0.5);
+  }
+
+  // свои кусочки: расталкиваются, а после таймера сливаются
+  for (const o of owners) {
+    const cs = o.cells;
+    if (cs.length < 2) continue;
+    for (let i = 0; i < cs.length; i++) {
+      const a = cs[i];
+      if (a.dead) continue;
+      for (let j = i + 1; j < cs.length; j++) {
+        const b = cs[j];
+        if (b.dead) continue;
+        const dx = b.x - a.x, dy = b.y - a.y;
+        const d = Math.hypot(dx, dy) || 0.01, sum = a.r + b.r;
+        if (d >= sum) continue;
+        if (time >= a.mergeAt && time >= b.mergeAt) {
+          if (d < Math.max(a.r, b.r) * 0.85) {
+            const [big, small] = a.mass >= b.mass ? [a, b] : [b, a];
+            big.mass = Math.min(MAX_MASS, big.mass + small.mass);
+            small.dead = true;
+            if (small === a) break;
+          }
+        } else if (time >= a.noSelf && time >= b.noSelf) {
+          const push = (sum - d) * Math.min(1, dt * 12);
+          const nx = dx / d, ny = dy / d, ta = b.mass / (a.mass + b.mass), tb = 1 - ta;
+          a.x -= nx * push * ta; a.y -= ny * push * ta;
+          b.x += nx * push * tb; b.y += ny * push * tb;
+        }
+      }
+    }
+  }
+
+  // поедание чужих клеток
+  const live = cells.filter(c => !c.dead).sort((a, b) => b.mass - a.mass);
+  for (let i = 0; i < live.length; i++) {
+    const a = live[i];
+    if (a.dead) continue;
+    for (let j = i + 1; j < live.length; j++) {
+      const b = live[j];
+      if (b.dead || b.owner === a.owner || a.mass < b.mass * EAT_RATIO || b.owner.shieldUntil > time) continue;
+      const dx = b.x - a.x, dy = b.y - a.y, lim = a.r - b.r * 0.4;
+      if (lim <= 0 || Math.abs(dx) > lim || Math.abs(dy) > lim) continue;
+      if (dx * dx + dy * dy < lim * lim) eatCell(a, b);
+    }
+  }
+
+  // еда
+  for (const c of cells) {
+    if (c.dead) continue;
+    const r2 = c.r * c.r;
+    forFood(c.x, c.y, c.r, f => {
+      if (f.dead) return;
+      const dx = f.x - c.x, dy = f.y - c.y;
+      if (dx * dx + dy * dy < r2) {
+        f.dead = true;
+        f.respawnAt = time + rand(1.5, 7);
+        c.mass += f.mass;
+        if (c.owner === player) { stats.food++; audio.food(); }
+      }
+    });
+  }
+
+  // выброшенная масса
+  const ejDecay = Math.exp(-4.5 * dt);
+  for (const e of ejects) {
+    if (e.dead) continue;
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    e.vx *= ejDecay; e.vy *= ejDecay;
+    contain(e, 0.5);
+    for (const v of viruses) {
+      if (v.dead) continue;
+      const dx = e.x - v.x, dy = e.y - v.y;
+      if (dx * dx + dy * dy < v.r * v.r) { feedVirus(v, e); e.dead = true; break; }
+    }
+    if (e.dead) continue;
+    for (const c of cells) {
+      if (c.dead || c.mass < e.mass * 1.1) continue;
+      if (c.owner === e.owner && time - e.born < 0.6) continue;
+      const dx = e.x - c.x, dy = e.y - c.y;
+      if (dx * dx + dy * dy < c.r * c.r) { c.mass += e.mass; e.dead = true; break; }
+    }
+  }
+  ejects = ejects.filter(e => !e.dead);
+
+  // вирусы
+  const vDecay = Math.exp(-3 * dt);
+  for (const v of viruses) {
+    if (v.vx || v.vy) {
+      v.x += v.vx * dt; v.y += v.vy * dt;
+      v.vx *= vDecay; v.vy *= vDecay;
+      if (v.vx * v.vx + v.vy * v.vy < 25) v.vx = v.vy = 0;
+      contain(v, 1);
+    }
+    for (const c of cells) {
+      if (c.dead || c.mass < v.mass * 1.33) continue;
+      const dx = v.x - c.x, dy = v.y - c.y, lim = c.r - v.r * 0.4;
+      if (dx * dx + dy * dy < lim * lim) { popCell(c, v); v.dead = true; break; }
+    }
+  }
+  viruses = viruses.filter(v => !v.dead);
+
+  // уборка и смерти
+  cells = cells.filter(c => !c.dead);
+  for (const o of owners) if (o.cells.some(c => c.dead)) o.cells = o.cells.filter(c => !c.dead);
+  for (let i = owners.length - 1; i >= 0; i--) {
+    const o = owners[i];
+    if (o.cells.length) {
+      let t = 0;
+      for (const c of o.cells) t += c.mass;
+      o.total = t;
+      continue;
+    }
+    if (o.isPlayer) { if (state === 'play') onPlayerDeath(); continue; }
+    owners.splice(i, 1);
+    usedNames.delete(o.name);
+    pendingBots.push(time + rand(2, 5));
+  }
+  for (let i = pendingBots.length - 1; i >= 0; i--) {
+    if (time >= pendingBots[i]) { pendingBots.splice(i, 1); spawnBot(false); }
+  }
+  for (const f of foods) if (f.dead && time >= f.respawnAt) placeFood(f);
+  if (viruses.length < VIRUS_TARGET && time >= nextVirusAt) { spawnVirus(); nextVirusAt = time + 2.5; }
+
+  // плавные радиусы и частицы
+  const k = 1 - Math.exp(-dt * 10);
+  for (const c of cells) c.dr += (c.r - c.dr) * k;
+  for (const v of viruses) { v.dr += (v.r - v.dr) * k; v.rot += dt * 0.12; }
+  const pDecay = Math.exp(-3 * dt);
+  for (const p of particles) { p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= pDecay; p.vy *= pDecay; p.life -= dt; }
+  particles = particles.filter(p => p.life > 0);
+
+  // статистика и интерфейс
+  if (state === 'play' && player) {
+    stats.time += dt;
+    if (player.total > stats.maxMass) stats.maxMass = player.total;
+  }
+  if (state === 'dying' && (dyingTimer -= dt) <= 0) showDeath();
+  if (state === 'play' || state === 'dying') {
+    if ((hudTimer -= dt) <= 0) { updateHud(); hudTimer = 0.25; }
+    if (hintTimer > 0 && (hintTimer -= dt) <= 0) $('hint').classList.remove('show');
+  }
+}
+
+function updateCamera(dt) {
+  let tx = cam.x, ty = cam.y, tz = cam.z;
+  const base = Math.max(W / 1700, H / 1000);
+  if (player && player.cells.length) {
+    let sx = 0, sy = 0, sm = 0, sr = 0;
+    for (const c of player.cells) { sx += c.x * c.mass; sy += c.y * c.mass; sm += c.mass; sr += c.r * c.r; }
+    tx = sx / sm; ty = sy / sm;
+    tz = base * Math.pow(Math.min(1, 40 / Math.sqrt(sr)), 0.42);
+  } else if (state === 'menu') {
+    let lead = null;
+    for (const o of owners) if (o.cells.length && (!lead || o.total > lead.total)) lead = o;
+    if (lead) {
+      let sx = 0, sy = 0, sm = 0;
+      for (const c of lead.cells) { sx += c.x * c.mass; sy += c.y * c.mass; sm += c.mass; }
+      tx = sx / sm; ty = sy / sm;
+    }
+    tz = base * 0.62;
+  } else {
+    tz = Math.max(base * 0.35, cam.z * (1 - dt * 0.05));  // после смерти медленно отдаляемся
+  }
+  const kp = 1 - Math.exp(-dt * (state === 'menu' ? 1.5 : 7));
+  cam.x += (tx - cam.x) * kp;
+  cam.y += (ty - cam.y) * kp;
+  cam.z += (tz - cam.z) * (1 - Math.exp(-dt * 2.5));
+}
+
+// =====================================================================
+//  Отрисовка
+// =====================================================================
+const foodSprites = PALETTE.map(col => {
+  const s = document.createElement('canvas');
+  s.width = s.height = 64;
+  const g = s.getContext('2d');
+  const gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+  gr.addColorStop(0, '#ffffff');
+  gr.addColorStop(0.12, col);
+  gr.addColorStop(0.36, col);
+  gr.addColorStop(0.38, rgba(col, 0.32));
+  gr.addColorStop(1, rgba(col, 0));
+  g.fillStyle = gr;
+  g.fillRect(0, 0, 64, 64);
+  return s;
+});
+const dishGrad = ctx.createRadialGradient(0, 0, WORLD_R * 0.05, 0, 0, WORLD_R);
+dishGrad.addColorStop(0, '#0e1f2b');
+dishGrad.addColorStop(0.8, '#09161f');
+dishGrad.addColorStop(1, '#0b1b26');
+
+function drawCell(c) {
+  const r = c.dr;
+  if (r < 1) return;
+  const col = c.owner.color;
+  const n = Math.max(20, Math.min(64, Math.round(r * 0.35)));
+  const amp = Math.min(0.045, 0.018 + r * 0.0002);
+  ctx.beginPath();
+  for (let i = 0; i <= n; i++) {
+    const a = i / n * TAU;
+    const w = 1 + amp * Math.sin(a * 3 + time * 1.6 + c.phase) + amp * 0.6 * Math.sin(a * 5 - time * 2.1 + c.phase * 1.7);
+    const x = c.x + Math.cos(a) * r * w, y = c.y + Math.sin(a) * r * w;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+  const g = ctx.createRadialGradient(c.x - r * 0.35, c.y - r * 0.4, r * 0.1, c.x, c.y, r);
+  g.addColorStop(0, rgba(col, 0.55));
+  g.addColorStop(1, rgba(col, 0.2));
+  ctx.fillStyle = g;
+  ctx.fill();
+  ctx.lineWidth = Math.max(2.5, r * 0.075);
+  ctx.strokeStyle = col;
+  ctx.stroke();
+
+  // защита после появления
+  if (c.owner.shieldUntil > time) {
+    const left = c.owner.shieldUntil - time;
+    ctx.save();
+    ctx.globalAlpha = Math.min(1, left) * (0.55 + 0.25 * Math.sin(time * 8));
+    ctx.setLineDash([10, 8]);
+    ctx.lineDashOffset = -time * 40;
+    ctx.lineWidth = Math.max(2, 2.5 / cam.z);
+    ctx.strokeStyle = '#ffffff';
+    ctx.beginPath(); ctx.arc(c.x, c.y, r * 1.22 + 6, 0, TAU); ctx.stroke();
+    ctx.restore();
+  }
+
+  // ядро и органеллы
+  const nx = c.x + Math.cos(c.phase) * r * 0.22, ny = c.y + Math.sin(c.phase) * r * 0.22;
+  ctx.fillStyle = rgba(col, 0.26);
+  ctx.beginPath(); ctx.arc(nx, ny, r * 0.26, 0, TAU); ctx.fill();
+  ctx.fillStyle = rgba(col, 0.5);
+  ctx.beginPath(); ctx.arc(nx, ny, r * 0.1, 0, TAU); ctx.fill();
+  for (let k = 0; k < 3; k++) {
+    const a = c.phase * 2.3 + k * 2.1 + time * 0.25;
+    ctx.beginPath(); ctx.arc(c.x + Math.cos(a) * r * 0.58, c.y + Math.sin(a) * r * 0.58, r * 0.055, 0, TAU); ctx.fill();
+  }
+
+  // имя и масса
+  if (r * cam.z > 14) {
+    const name = c.owner.name;
+    const fs = Math.min(r * 0.34, 2.5 * r / Math.max(4, name.length));
+    ctx.font = `700 ${fs}px ${FONT_DISPLAY}`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = fs * 0.16;
+    ctx.strokeStyle = 'rgba(0,0,0,.6)';
+    ctx.strokeText(name, c.x, c.y);
+    ctx.fillStyle = '#fff';
+    ctx.fillText(name, c.x, c.y);
+    if (c.owner === player) {
+      const ms = Math.max(fs * 0.55, r * 0.16);
+      ctx.font = `700 ${ms}px ${FONT_DISPLAY}`;
+      ctx.lineWidth = ms * 0.16;
+      const t = String(Math.floor(c.mass));
+      ctx.strokeText(t, c.x, c.y + fs * 0.95);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      ctx.fillText(t, c.x, c.y + fs * 0.95);
+    }
+  }
+}
+
+function drawVirus(v) {
+  const r = v.dr, n = 26;
+  ctx.beginPath();
+  for (let i = 0; i <= n * 2; i++) {
+    const a = i / (n * 2) * TAU + v.rot;
+    const rr = i % 2 ? r * 0.92 : r * 1.07;
+    const x = v.x + Math.cos(a) * rr, y = v.y + Math.sin(a) * rr;
+    if (i) ctx.lineTo(x, y); else ctx.moveTo(x, y);
+  }
+  ctx.closePath();
+  ctx.fillStyle = 'rgba(134,255,110,.16)';
+  ctx.fill();
+  ctx.lineWidth = Math.max(3, r * 0.04);
+  ctx.strokeStyle = VIRUS_COLOR;
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(v.x, v.y, r * 0.55, 0, TAU);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = 'rgba(134,255,110,.32)';
+  ctx.stroke();
+}
+
+const drawList = [];
+function render() {
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  ctx.fillStyle = '#020508';
+  ctx.fillRect(0, 0, W, H);
+
+  const z = cam.z, hw = W / 2 / z, hh = H / 2 / z;
+  const vx0 = cam.x - hw, vx1 = cam.x + hw, vy0 = cam.y - hh, vy1 = cam.y + hh;
+  ctx.setTransform(DPR * z, 0, 0, DPR * z, DPR * (W / 2 - cam.x * z), DPR * (H / 2 - cam.y * z));
+
+  // чашка и сетка
+  ctx.beginPath();
+  ctx.arc(0, 0, WORLD_R, 0, TAU);
+  ctx.fillStyle = dishGrad;
+  ctx.fill();
+  ctx.save();
+  ctx.clip();
+  const step = 64;
+  ctx.beginPath();
+  for (let x = Math.floor(vx0 / step) * step; x <= vx1; x += step) { ctx.moveTo(x, vy0); ctx.lineTo(x, vy1); }
+  for (let y = Math.floor(vy0 / step) * step; y <= vy1; y += step) { ctx.moveTo(vx0, y); ctx.lineTo(vx1, y); }
+  ctx.lineWidth = 1 / z;
+  ctx.strokeStyle = 'rgba(120,200,255,.06)';
+  ctx.stroke();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.arc(0, 0, WORLD_R, 0, TAU);
+  ctx.lineWidth = 30;
+  ctx.strokeStyle = 'rgba(140,210,255,.06)';
+  ctx.stroke();
+  ctx.lineWidth = Math.max(2, 2 / z);
+  ctx.strokeStyle = 'rgba(170,225,255,.42)';
+  ctx.stroke();
+
+  // еда
+  for (const f of foods) {
+    if (f.dead || f.x < vx0 - 30 || f.x > vx1 + 30 || f.y < vy0 - 30 || f.y > vy1 + 30) continue;
+    const s = f.r * 2.8 * (1 + 0.08 * Math.sin(time * 3 + f.phase));
+    ctx.drawImage(foodSprites[f.ci], f.x - s, f.y - s, s * 2, s * 2);
+  }
+
+  // выброшенная масса
+  for (const e of ejects) {
+    const r = e.r * 0.75;
+    if (e.x < vx0 - r || e.x > vx1 + r || e.y < vy0 - r || e.y > vy1 + r) continue;
+    ctx.beginPath();
+    ctx.arc(e.x, e.y, r, 0, TAU);
+    ctx.fillStyle = rgba(e.color, 0.35);
+    ctx.fill();
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = e.color;
+    ctx.stroke();
+  }
+
+  // клетки и вирусы — мелкие снизу, крупные сверху
+  drawList.length = 0;
+  for (const c of cells) {
+    const r = c.dr * 1.1;
+    if (c.x + r < vx0 || c.x - r > vx1 || c.y + r < vy0 || c.y - r > vy1) continue;
+    drawList.push(c);
+  }
+  for (const v of viruses) {
+    const r = v.dr * 1.1;
+    if (v.x + r < vx0 || v.x - r > vx1 || v.y + r < vy0 || v.y - r > vy1) continue;
+    drawList.push(v);
+  }
+  drawList.sort((a, b) => a.dr - b.dr);
+  for (const e of drawList) { if (e.isVirus) drawVirus(e); else drawCell(e); }
+
+  // частицы
+  for (const p of particles) {
+    ctx.globalAlpha = Math.max(0, p.life / p.max);
+    ctx.fillStyle = p.color;
+    ctx.beginPath();
+    ctx.arc(p.x, p.y, p.r, 0, TAU);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  if (state !== 'menu') drawMinimap();
+}
+
+function drawMinimap() {
+  const S = mini.width, c = S / 2, k = (S / 2 - 5) / WORLD_R;
+  mctx.setTransform(1, 0, 0, 1, 0, 0);
+  mctx.clearRect(0, 0, S, S);
+  mctx.save();
+  mctx.beginPath();
+  mctx.arc(c, c, S / 2 - 2, 0, TAU);
+  mctx.fillStyle = 'rgba(7,18,27,.8)';
+  mctx.fill();
+  mctx.lineWidth = 1.5 * DPR;
+  mctx.strokeStyle = 'rgba(160,215,255,.32)';
+  mctx.stroke();
+  mctx.clip();
+  mctx.fillStyle = 'rgba(134,255,110,.55)';
+  for (const v of viruses) { mctx.beginPath(); mctx.arc(c + v.x * k, c + v.y * k, 1.6 * DPR, 0, TAU); mctx.fill(); }
+  const vw = W / cam.z, vh = H / cam.z;
+  mctx.lineWidth = DPR;
+  mctx.strokeStyle = 'rgba(232,244,255,.28)';
+  mctx.strokeRect(c + (cam.x - vw / 2) * k, c + (cam.y - vh / 2) * k, vw * k, vh * k);
+  if (player) {
+    mctx.fillStyle = player.color;
+    for (const cell of player.cells) {
+      mctx.beginPath();
+      mctx.arc(c + cell.x * k, c + cell.y * k, Math.max(2.5 * DPR, cell.r * k), 0, TAU);
+      mctx.fill();
+    }
+  }
+  mctx.restore();
+}
+
+// =====================================================================
+//  Интерфейс
+// =====================================================================
+function rankedOwners() {
+  return owners.filter(o => o.cells.length).sort((a, b) => b.total - a.total);
+}
+function boardRow(o, i) {
+  return `<li class="${o === player ? 'me' : ''}"><span class="n">${i + 1}</span><span class="nm">${esc(o.name)}</span><span class="m">${Math.floor(o.total)}</span></li>`;
+}
+function updateHud() {
+  const ranked = rankedOwners();
+  let html = ranked.slice(0, 10).map(boardRow).join('');
+  if (player && player.cells.length) {
+    const idx = ranked.indexOf(player);
+    if (idx >= 10) html += `<li class="sep">⋯</li>` + boardRow(player, idx);
+    $('massVal').textContent = Math.floor(player.total);
+    $('rankVal').textContent = `Место ${idx + 1} из ${ranked.length}`;
+    if (idx + 1 < stats.bestRank) stats.bestRank = idx + 1;
+    if (idx === 0 && !stats.topToast) {
+      stats.topToast = true;
+      toast('Ты — главный организм в чашке!');
+      audio.top();
+    }
+  }
+  $('board').innerHTML = html;
+}
+
+let toastTimer = 0;
+function toast(msg) {
+  const t = $('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2600);
+}
+
+function updateBest() {
+  $('best').innerHTML = best > 0 ? `Рекорд: <b>${best}</b>` : 'Рекорда пока нет — самое время его поставить.';
+}
+
+function show(id, on) { $(id).classList.toggle('hidden', !on); }
+
+function startGame() {
+  if (state !== 'menu' && state !== 'dead') return;
+  audio.init();
+  settings.name = $('nick').value.trim().slice(0, 16);
+  saveSettings();
+  resetWorld();
+  player = makeOwner(settings.name || 'Клетка', settings.color, true);
+  const p = safeSpot(rFor(START_MASS));
+  const c = makeCell(player, p.x, p.y, START_MASS);
+  c.dr = 0;
+  player.tx = p.x; player.ty = p.y; player.total = START_MASS;
+  player.shieldUntil = time + 3;   // 3 секунды защиты после появления
+  stats = { time: 0, maxMass: START_MASS, kills: 0, food: 0, bestRank: 99, topToast: false };
+  cam.x = p.x; cam.y = p.y; cam.z = Math.max(W / 1700, H / 1000);
+  if (isTouch) { mouse.x = W / 2; mouse.y = H / 2; }  // тап по «Играть» не должен уводить клетку
+  state = 'play';
+  show('menu', false); show('death', false); show('pause', false);
+  show('hud', true); show('touch', isTouch);
+  $('hint').innerHTML = isTouch
+    ? 'Веди пальцем — клетка плывёт следом. Кнопки справа: <b>деление</b> и <b>выброс массы</b>'
+    : '<b>Мышь</b> — движение · <b>Пробел</b> — деление · <b>W</b> — выброс массы · <b>Esc</b> — пауза';
+  $('hint').classList.add('show');
+  hintTimer = 8;
+  updateHud();
+  canvas.focus();
+}
+
+function onPlayerDeath() {
+  state = 'dying';
+  dyingTimer = 1.2;
+  keys.eject = false;
+  show('touch', false);
+  audio.die();
+}
+
+function showDeath() {
+  state = 'dead';
+  const mass = Math.floor(stats.maxMass);
+  $('dMass').textContent = mass;
+  $('dTime').textContent = fmtTime(stats.time);
+  $('dKills').textContent = stats.kills;
+  $('dRank').textContent = stats.bestRank < 99 ? '#' + stats.bestRank : '—';
+  const k = player && player.killer;
+  $('deathBy').innerHTML = k
+    ? `Хищник — <b style="color:${k.color}">${esc(k.name)}</b>, масса ${Math.floor(k.total)}.`
+    : 'Тебя поглотили.';
+  const isRecord = mass > best;
+  show('dRecord', isRecord && best > 0);
+  if (isRecord) { best = mass; store.set('petri.best', best); }
+  show('hud', false);
+  show('death', true);
+  updateBest();
+  setTimeout(() => $('again').focus(), 60);
+}
+
+function togglePause() {
+  if (state === 'play') {
+    state = 'pause';
+    keys.eject = false;
+    show('pause', true);
+    setTimeout(() => $('resume').focus(), 30);
+  } else if (state === 'pause') {
+    state = 'play';
+    show('pause', false);
+  }
+}
+
+function toMenu() {
+  state = 'menu';
+  resetWorld();
+  show('death', false); show('pause', false); show('hud', false); show('touch', false);
+  show('menu', true);
+  updateBest();
+}
+
+// ---------- звук (Web Audio, без файлов) ----------
+const audio = {
+  ctx: null, master: null, lastFood: 0,
+  init() {
+    if (this.ctx) { if (this.ctx.resume) this.ctx.resume(); return; }
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      this.ctx = new AC();
+      this.master = this.ctx.createGain();
+      this.master.gain.value = 0.6;
+      this.master.connect(this.ctx.destination);
+    } catch (e) { this.ctx = null; }
+  },
+  tone(f0, f1, dur, type, vol, delay = 0) {
+    if (!this.ctx || settings.muted) return;
+    const t = this.ctx.currentTime + delay;
+    const o = this.ctx.createOscillator(), g = this.ctx.createGain();
+    o.type = type;
+    o.frequency.setValueAtTime(f0, t);
+    o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t + dur);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); g.connect(this.master);
+    o.start(t); o.stop(t + dur + 0.02);
+  },
+  food() {
+    const n = performance.now();
+    if (n - this.lastFood < 70) return;
+    this.lastFood = n;
+    this.tone(900 + Math.random() * 500, 1400, 0.05, 'sine', 0.03);
+  },
+  eat() { this.tone(220, 520, 0.14, 'triangle', 0.22); },
+  split() { this.tone(700, 260, 0.12, 'sine', 0.12); },
+  eject() { this.tone(420, 300, 0.05, 'sine', 0.05); },
+  pop() { this.tone(180, 60, 0.3, 'sawtooth', 0.1); this.tone(600, 900, 0.1, 'square', 0.04); },
+  die() { this.tone(320, 70, 0.6, 'triangle', 0.25); },
+  top() { [523, 659, 784].forEach((f, i) => this.tone(f, f, 0.25, 'sine', 0.14, i * 0.1)); },
+};
+function updateSoundBtn() { $('sound').textContent = settings.muted ? '🔇' : '🔊'; }
+function toggleMute() { settings.muted = !settings.muted; saveSettings(); updateSoundBtn(); }
+
+// =====================================================================
+//  Ввод
+// =====================================================================
+const onTouchUi = e => e.target && e.target.closest && e.target.closest('#touch');
+window.addEventListener('pointermove', e => { if (onTouchUi(e)) return; mouse.x = e.clientX; mouse.y = e.clientY; });
+window.addEventListener('pointerdown', e => { if (onTouchUi(e)) return; mouse.x = e.clientX; mouse.y = e.clientY; });
+
+window.addEventListener('keydown', e => {
+  if (e.target && e.target.tagName === 'INPUT') {
+    if (e.key === 'Enter') { e.preventDefault(); startGame(); }
+    return;
+  }
+  switch (e.code) {
+    case 'Space':
+      if (state === 'play') { e.preventDefault(); if (!e.repeat) split(player); }
+      break;
+    case 'KeyW':
+      if (state === 'play') keys.eject = true;
+      break;
+    case 'Escape':
+    case 'KeyP':
+      e.preventDefault();
+      togglePause();
+      break;
+    case 'KeyM':
+      toggleMute();
+      break;
+    case 'Enter':
+      if (state === 'menu' || state === 'dead') { e.preventDefault(); startGame(); }
+      break;
+  }
+});
+window.addEventListener('keyup', e => { if (e.code === 'KeyW') keys.eject = false; });
+window.addEventListener('blur', () => { keys.eject = false; if (state === 'play') togglePause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && state === 'play') togglePause(); });
+
+$('tSplit').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play') split(player); });
+$('tEject').addEventListener('pointerdown', e => { e.preventDefault(); if (state === 'play') keys.eject = true; });
+['pointerup', 'pointercancel', 'pointerleave'].forEach(t => $('tEject').addEventListener(t, () => { keys.eject = false; }));
+
+$('play').addEventListener('click', startGame);
+$('again').addEventListener('click', startGame);
+$('toMenu').addEventListener('click', toMenu);
+$('resume').addEventListener('click', togglePause);
+$('quit').addEventListener('click', toMenu);
+$('sound').addEventListener('click', toggleMute);
+
+// меню: имя, цвет, сложность
+$('nick').value = settings.name;
+const sw = $('swatches');
+PALETTE.forEach(col => {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.style.background = col;
+  b.setAttribute('aria-label', 'Цвет ' + col);
+  b.classList.toggle('on', col === settings.color);
+  b.addEventListener('click', () => {
+    settings.color = col;
+    sw.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    saveSettings();
+  });
+  sw.appendChild(b);
+});
+$('diff').querySelectorAll('button').forEach(b => {
+  b.classList.toggle('on', b.dataset.d === settings.diff);
+  b.addEventListener('click', () => {
+    settings.diff = b.dataset.d;
+    $('diff').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    saveSettings();
+  });
+});
+
+// =====================================================================
+//  Запуск
+// =====================================================================
+function resize() {
+  DPR = Math.min(2, window.devicePixelRatio || 1);
+  W = window.innerWidth; H = window.innerHeight;
+  canvas.width = Math.round(W * DPR);
+  canvas.height = Math.round(H * DPR);
+  const ms = mini.getBoundingClientRect().width || 132;
+  mini.width = mini.height = Math.round(ms * DPR);
+}
+window.addEventListener('resize', resize);
+
+resize();
+resetWorld();
+cam.z = Math.max(W / 1700, H / 1000) * 0.62;
+updateBest();
+updateSoundBtn();
+
+let last = performance.now();
+function frame(now) {
+  let dt = (now - last) / 1000;
+  last = now;
+  if (dt > 0.05) dt = 0.05;
+  if (dt < 0) dt = 0;
+  if (state !== 'pause') { update(dt); updateCamera(dt); }
+  render();
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+// для отладки в консоли браузера
+window.__petri = { get state() { return state; }, get player() { return player; }, get owners() { return owners; }, get cells() { return cells; } };
+})();
+</script>
+</body>
+</html>
