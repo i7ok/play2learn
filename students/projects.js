@@ -273,6 +273,7 @@ window.PROJECTS = [
   {
     id: 'teplitsa',
     title: 'Теплица',
+    submitted: 'Сдано до дедлайна',
     tagline: 'Пошаговый симулятор полива: делим воду между грядками и держимся как можно дольше, выполняя дневной минимум урожая.',
     cover: 'students/teplitsa/cover.jpg',
     coverAlt: 'Экран партии: бак с водой, грядки с томатами и базиликом и панель полива с прогнозом урожая',
@@ -302,11 +303,15 @@ window.PROJECTS = [
       label: 'Мини-GDD v0.4',
       view: 'students/teplitsa/teplitsa-gdd-v0.4.pdf',
     },
-    repository: 'https://github.com/SofyaLev/GreenhouseGame',
-    browserGame: { label: '«Змейка» — играть', url: 'https://sofyalev.github.io/GreenhouseGame/snake_game/' },
-    release: null,
-    // Пункты с зелёной галочкой: authors, algorithms, mechanics, design, browserGame, release.
-    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame'],
+    // Копия репозитория SofyaLev/GreenhouseGame: ветка main на коммите 35083f8 (07.12.2026) в папке GreenhouseGame.
+    repository: 'https://github.com/i7ok/play2learn/tree/main/students/teplitsa/GreenhouseGame',
+    // game — копия их сайта на GitHub Pages: он публикуется из ветки snake_game, коммит 637716f (06.12.2026).
+    browserGame: { label: '«Змейка» — играть', url: 'students/teplitsa/game/snake_game/' },
+    // Релиз собран pygbag: игра — app.tar.gz в копии, Python и pygame страница грузит с pygame-web.github.io.
+    release: { label: '«Теплица» — играть', url: 'students/teplitsa/game/greenhouse/' },
+    scores: { gameplay: 0, algorithms: 1, connection: 1, completion: 0 },
+    done: ['authors', 'algorithms', 'mechanics', 'design', 'browserGame', 'release'],
+    // Коммиты: ветка main; ещё 3 — только в ветке snake_game, из которой публикуется сайт.
     // Аккаунт ReeSkaaa без имени на GitHub — по составу команды это Степанова Екатерина.
     commits: [{ repo: 'project', count: 25, otherBranches: 3, by: { 'Левчук Софья': 17, 'Степанова Екатерина': 8 } }],
   },

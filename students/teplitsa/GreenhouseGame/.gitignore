@@ -1,0 +1,7 @@
+/.idea/
+/main.py
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+/app/build/
