@@ -297,7 +297,7 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 .tile { position: relative; }
 .tile .star { position: absolute; z-index: 3; top: 10px; left: 10px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #f5b301; font-size: 26px; line-height: 1; box-shadow: 0 6px 16px -6px rgba(33, 21, 51, .5); }
 
-/* Сданный проект: зелёное свечение за плиткой, при наведении ярче; в открытой карточке — плашка «Сдано до дедлайна» */
+/* Сданный проект: зелёное свечение за плиткой, при наведении ярче; в открытой карточке — плашка с текстом из submitted (у submitted: true плашки нет) */
 .tile.submitted {
   border-color: #5cc98a;
   box-shadow: 0 0 0 1px rgba(46, 170, 90, .45), 0 0 32px 6px rgba(52, 199, 105, .55), 0 12px 32px -10px rgba(30, 140, 70, .5);
@@ -682,7 +682,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-18.5"></script>
+<script src="students/projects.js?v=2026-12-19.1"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -897,7 +897,7 @@ function openProject(project) {
     project.restricted ? el('div', { className: `sheet-cover-wrap${restricted}` }, cover, ...tapes(project.restricted)) : cover,
     el('div', { className: `sheet${restricted}` },
       head,
-      project.submitted ? el('p', { className: 'submitted-badge', textContent: project.submitted }) : null,
+      typeof project.submitted === 'string' ? el('p', { className: 'submitted-badge', textContent: project.submitted }) : null,
       tagline,
       el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) => {
         const item = fact(title, state(key), projectFact(project, key));
@@ -1062,7 +1062,7 @@ projects.forEach(project => {
       el('h3', { textContent: project.title },
         project.starred ? el('span', { className: 'visually-hidden', textContent: ' — отмечен звёздочкой' }) : null,
         project.restricted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.restricted}` }) : null,
-        project.submitted ? el('span', { className: 'visually-hidden', textContent: ` — ${project.submitted.toLowerCase()}` }) : null),
+        project.submitted ? el('span', { className: 'visually-hidden', textContent: ` — ${typeof project.submitted === 'string' ? project.submitted.toLowerCase() : 'сдано'}` }) : null),
       // Каждый участник — отдельной строкой, «Имя Фамилия»; запятая между ними — только для скринридеров.
       el('p', { className: 'tile-authors' }, ...project.authors.map((name, i, all) => el('span', {},
         shortName(name),

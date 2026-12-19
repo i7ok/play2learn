@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vector Arena</title>
+<link rel="stylesheet" href="style.css">
+<script src="game.js" defer></script>
+</head>
+<body>
+<canvas id="arena" aria-label="Игровая арена"></canvas>
+<main id="hud" hidden>
+  <div class="top"><strong>Vector Arena</strong><div class="sector-timer"><small>Бонус сектора</small><span id="sector"></span></div><button id="pause" aria-label="Пауза">Ⅱ</button></div>
+  <aside class="loadout">
+    <section class="panel"><div class="caption"><strong>Характеристики</strong><span id="points"></span></div><div id="upgrades"></div></section>
+    <section class="panel" id="classes" hidden><div class="caption"><strong>Специализация</strong></div><div id="choices"></div></section>
+  </aside>
+  <section class="panel ranking"><div class="caption"><strong>Лидеры</strong><span>Очки</span></div><ol id="leaders"></ol><div id="place"></div></section>
+  <section class="status">
+    <div class="caption"><strong id="machine"></strong><span id="hp"></span></div>
+    <div class="bar health"><i id="hpBar"></i></div>
+    <div class="caption"><span id="level"></span><strong id="score"></strong></div>
+    <div class="bar"><i id="xpBar"></i></div>
+  </section>
+</main>
+<section id="overlay" class="overlay" data-state="start">
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="title">
+    <div class="emblem" aria-hidden="true"><i></i></div>
+    <h1 id="title">Vector Arena</h1>
+    <p id="subtitle" hidden></p>
+    <dl id="results" hidden></dl>
+    <div class="actions"><button id="primary" class="primary">В бой</button><button id="fresh" hidden>Новая арена</button></div>
+    <p class="controls" id="controls" hidden><kbd>WASD</kbd> / <kbd>↑↓←→</kbd> движение · мышь прицел · <kbd>ЛКМ</kbd> огонь</p>
+  </div>
+</section>
+</body>
+</html>
+
