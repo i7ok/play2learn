@@ -311,6 +311,17 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 }
 .submitted-badge { display: inline-flex; align-items: center; gap: .45em; margin: 0 0 1em; padding: .35em .85em; border-radius: 999px; background: #dcf3e3; color: #1d7a42; font-size: .92em; font-weight: 700; }
 .submitted-badge::before { content: "✓"; }
+/* glow: 'yellow' — то же, но жёлтое: свечение, низ плитки и плашка (например, сдано после дедлайна) */
+.tile.submitted.glow-yellow {
+  border-color: #f0bf2e;
+  box-shadow: 0 0 0 1px rgba(214, 156, 0, .45), 0 0 32px 6px rgba(250, 194, 30, .6), 0 12px 32px -10px rgba(190, 128, 0, .5);
+}
+.tile.submitted.glow-yellow .tile-body { background: #fdf5d8; }
+.tile.submitted.glow-yellow:hover, .tile.submitted.glow-yellow:focus-visible {
+  border-color: #e6ac0c;
+  box-shadow: 0 0 0 1px rgba(214, 156, 0, .6), 0 0 70px 20px rgba(252, 198, 30, .75), 0 24px 52px -12px rgba(190, 128, 0, .6);
+}
+.submitted-badge.glow-yellow { background: #fcefc0; color: #845a00; }
 
 /* Сданный проект со звёздочкой: поверх зелёного свечения — радужная подсветка, из-за плитки вылетают звёздочки.
    Плитка — свой слой (isolation), поэтому подсветка и звёздочки с z-index: -1 лежат над её тенью, но под обложкой и подписью. */
@@ -682,7 +693,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-19.1"></script>
+<script src="students/projects.js?v=2026-12-21.1"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -897,7 +908,7 @@ function openProject(project) {
     project.restricted ? el('div', { className: `sheet-cover-wrap${restricted}` }, cover, ...tapes(project.restricted)) : cover,
     el('div', { className: `sheet${restricted}` },
       head,
-      typeof project.submitted === 'string' ? el('p', { className: 'submitted-badge', textContent: project.submitted }) : null,
+      typeof project.submitted === 'string' ? el('p', { className: ['submitted-badge', project.glow && `glow-${project.glow}`].filter(Boolean).join(' '), textContent: project.submitted }) : null,
       tagline,
       el('ol', { className: 'facts' }, ...FACTS.map(([key, title]) => {
         const item = fact(title, state(key), projectFact(project, key));
@@ -1052,7 +1063,8 @@ function sparkles(count = 24) {
   });
 }
 projects.forEach(project => {
-  const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred', project.submitted && 'submitted'].filter(Boolean).join(' ');
+  const classes = ['tile', project.restricted && 'restricted', project.starred && 'starred', project.submitted && 'submitted',
+    project.submitted && project.glow && `glow-${project.glow}`].filter(Boolean).join(' ');
   grid.append(el('button', { className: classes, type: 'button', onclick: () => openProject(project) },
     ...(project.starred && project.submitted ? sparkles() : []),
     project.starred ? el('span', { className: 'star', ariaHidden: 'true', textContent: '★' }) : null,
