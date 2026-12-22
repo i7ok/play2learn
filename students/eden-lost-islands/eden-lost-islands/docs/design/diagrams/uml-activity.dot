@@ -1,0 +1,22 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.2",nodesep="0.35",ranksep="0.5",fontname="DejaVu Sans",fontsize=17,label="UML · Деятельность игрового контура",labelloc=t,splines=polyline,dpi=180];
+node [fontname="DejaVu Sans",fontsize=12,color="#526a7d",penwidth=1.2,margin="0.15,0.10",style=filled,shape=box,fillcolor="#e8f0f7"];
+edge [fontname="DejaVu Sans",fontsize=10,color="#526a7d",arrowsize=.7];
+
+start [label="",shape=circle,fillcolor="#263c4b",width=.18,height=.18,fixedsize=true];
+act [label="Выбрать действие в саду",style="rounded,filled"];
+cross [label="Скрещивание?",shape=diamond,fillcolor="#fff1d9"];
+parents [label="Выбрать двух родителей\nс доступными семенами",style="rounded,filled"];
+preview [label="Предложить до 3 сочетаний\nV3.previewCross",style="rounded,filled"];
+confirm [label="Выбран потомок?",shape=diamond,fillcolor="#fff1d9"];
+commit [label="V3.commitCross\n2 семени → 1; проверка контекста",style="rounded,filled"];
+plant [label="Посадить / ухаживать / ждать\nM.ecoStep: сутки",style="rounded,filled"];
+fresh [label="Есть свежая партия\nи выбран сбор?",shape=diamond,fillcolor="#fff1d9"];
+harvest [label="V3.harvest: для каждого семени\nB.seedStep → T′=αT; очистить batch",style="rounded,filled"];
+save [label="Сохранить, обновить ресурсы\nи коллекцию",style="rounded,filled"];
+win [label="Сад устойчив?",shape=diamond,fillcolor="#fff1d9"];
+finish [label="Арка и завершение истории",style="rounded,filled",fillcolor="#e4f1e8"];
+end [label="",shape=doublecircle,fillcolor="#263c4b",width=.18,height=.18,fixedsize=true];
+start -> act; act -> cross; cross -> parents [label="да"]; cross -> plant [label="нет"]; parents -> preview; preview -> confirm; confirm -> commit [label="да"]; confirm -> act [label="отмена",constraint=false]; commit -> plant; plant -> fresh; fresh -> harvest [label="да"]; fresh -> save [label="нет"]; harvest -> save; save -> win; win -> act [label="нет",constraint=false];win -> finish [label="да"];finish -> end;
+
+}

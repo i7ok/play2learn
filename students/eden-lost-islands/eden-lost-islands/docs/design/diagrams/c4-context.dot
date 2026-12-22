@@ -1,0 +1,17 @@
+digraph G {
+graph [rankdir=TB,bgcolor="white",pad="0.2",nodesep="0.32",ranksep="0.46",fontname="DejaVu Sans",fontsize=17,label="C4 · Контекст EDEN",labelloc=t,splines=polyline,dpi=180];
+node [fontname="DejaVu Sans",fontsize=12,color="#526a7d",penwidth=1.2,margin="0.15,0.10",style=filled];
+edge [fontname="DejaVu Sans",fontsize=10,color="#526a7d",arrowsize=.7];
+player [label="Игрок [Person]\nУправляет садом",shape=box,fillcolor="#e4f1e8"];
+teacher [label="Преподаватель / аналитик [Person]\nПроверяет расчёт",shape=box,fillcolor="#e4f1e8"];
+admin [label="Сопровождающий [Person]\nПубликует и проверяет",shape=box,fillcolor="#e4f1e8"];
+eden [label="EDEN: Lost Islands [Software System]\nИгровой интерфейс и решатель",shape=box,fillcolor="#e8f0f7"];
+files [label="Файловая система [External]\nJSON, CSV, исходники",shape=cylinder,fillcolor="#f0f2f4"];
+browser [label="Браузерное хранилище [External]\nlocalStorage",shape=cylinder,fillcolor="#f0f2f4"];
+player -> eden [label="Действия / экран",style=solid];
+teacher -> eden [label="CLI / JSON",style=solid];
+admin -> eden [label="Сборка / тесты",style=solid];
+eden -> files [label="FS / stdout",style=solid];
+eden -> browser [label="Storage API",style=solid];
+{rank=same; player; teacher; admin;} {rank=same; files; browser;}
+}

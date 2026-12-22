@@ -1,0 +1,264 @@
+#dialog .region{position:relative;display:block;width:100%;height:100%;overflow:hidden}
+#dialog .region .vista{height:100%;display:block}
+#dialog .region #landscape{position:absolute;inset:30px 0 119px}
+#dialog .herbarium .breed-card{background:linear-gradient(120deg,#fffbe9,#f2e7c2);border:3px double #bc965c;border-radius:14px}
+#dialog .herbarium .geneline svg{flex:none;width:84px;height:94px}
+#landscape .stage{position:relative;display:grid;place-items:center}
+#landscape #groundLayer,#landscape #biome,#landscape #mesh{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;filter:none}
+#landscape #groundLayer{filter:drop-shadow(0 16px 13px #38315055);pointer-events:none}#landscape #biome{pointer-events:none}
+#mesh .tile{fill:transparent;stroke:transparent}
+#mesh [data-cell]:hover .tile{fill:#fff99044;stroke:#fffab0;stroke-width:3}
+#dialog:has(.folio),#dialog:has(.herbarium),#dialog:has(.breed){background:linear-gradient(95deg,#ffeec7,#fff8df 49%,#efd6a5 50%,#fff5d7 52%,#fce5b7);border:7px double #895b32;max-width:min(96vw,1060px);box-shadow:0 7px 0 #694829,0 18px 48px #13233388}
+#dialog .folio{display:grid;grid-template-columns:1fr 1fr;gap:5%;padding:20px}
+.folio blockquote{margin:15px 0;font:italic 20px/1.55 Georgia;color:#62452b}
+.folio article{display:flex;align-items:center;gap:12px;border-top:1px solid #bc9553;padding:6px;text-align:left}
+.folio article svg{flex:none}.keeperArt{height:128px;image-rendering:pixelated}
+#dialog .herbarium h2,#dialog .folio h2{color:#284b33;margin:10px auto;font: bold 30px Georgia}
+#dialog .herbarium details{margin:9px auto;cursor:pointer}
+#dialog .breed-card .geneline{justify-content:center;padding:5px;background:radial-gradient(#fffbe0,#e5e9be);border-block:1px solid #cbb274}
+#dialog .breed-card .geneline svg{width:86px;height:91px}
+#dialog .breed-card-title{justify-content:center;text-align:center}
+#dialog .breed-card:has([aria-pressed=true]){outline:3px solid #40734d}
+#dialog .breed-card .breed-stats span{background:#eeebcb;color:#453820}
+@media(max-width:700px){#dialog .folio{display:block;padding:5px}#dialog:has(.folio),#dialog:has(.herbarium),#dialog:has(.breed){background:#fff1cf}.folio blockquote{font-size:16px}.keeperArt{height:78px}#dialog .region .vista header{font-size:13px;white-space:nowrap}}
+body.regionActive #modal:has(.region){z-index:1!important;pointer-events:auto}
+body.regionActive #dialog .region #landscape{inset:0 12% 16%}
+body.regionActive #game #modal:has(.region) #dialog{padding:0!important;border:none!important}
+body.regionActive #game #modal:has(.region) .vista{background-size:cover}
+@media(max-width:900px){body.regionActive #dialog .region #landscape{inset:15% 0 18%}}
+
+#dialog .book-title,#dialog .book-title h2{color:#49371d}
+
+#mesh .habitat .tile{stroke:#ffe47d;fill:#ffd94722;stroke-width:2.4}
+#mesh .habitat:hover .tile{stroke:#fffde3;fill:#fff39c66}
+.region .vista:after{content:'';position:absolute;inset:0;background:#09154d;opacity:var(--night,0);transition:opacity 1s linear;pointer-events:none;z-index:3}
+
+#mesh .cutHere .tile{stroke:#ffe28c;stroke-width:3;fill:#ffd97033}
+body #seedStock img,body button.seedTag img{display:block!important;width:26px!important;height:26px!important;object-fit:contain}
+#mesh .readySeed,#edgeFriend{cursor:pointer}
+.readySeed:hover rect{fill:#28734a;stroke:#fff9b4}
+#edgeWords{position:absolute;left:8%;top:29%;max-width:175px;pointer-events:none;background:#fff2ce;color:#493317;border:2px solid #ba8747;border-radius:14px;padding:8px 12px;font:600 15px/1.28 Georgia;box-shadow:0 3px 6px #40271f38}
+#dialog .book-page{padding:18px 22px;line-height:1.42;overflow-wrap:anywhere;scrollbar-gutter:stable}
+#dialog .book-page blockquote{margin:0 0 12px;padding:6px 12px;border-left:3px solid #b18146}
+#dialog .book-page p{margin:10px 0}
+#dialog .book-right button{margin:3px 4px 5px 0}
+#dialog .book-right p svg{vertical-align:middle;margin-right:8px}
+#dialog .book-page .journal-family-link{width:100%;padding:12px;line-height:1.4;text-align:left}
+#dialog .geneline{display:flex;align-items:center;gap:8px;line-height:1.36;margin:6px auto;justify-content:center}
+#dialog .lineSummary{display:block;text-align:center;color:#2d5a39}
+#dialog .breed-stats span img,#dialog .breed-stats .fruitPic{display:inline-block;width:19px;height:19px;vertical-align:middle;object-fit:contain;margin-right:3px}
+#dialog .breed-stats .fruitPic{background:radial-gradient(circle at 35% 35%,#fff5b0 8%,#f49539 14%,#b73921 58%,transparent 62%);width:16px;height:16px}
+#dialog .ripening{width:100%;accent-color:#5b903d;height:17px}
+#dialog .floatingLand .wing{width:26%;filter:drop-shadow(0 1px 2px #fff3ad)}
+body #seedStock img{transform:scale(1.38)}
+#edgeWords{font-size:14px;max-width:155px}
+body button.seedTag img{width:15px!important;height:15px!important}
+body button.seedTag,body button.seedTag:hover{font-size:11px!important;padding:1px 3px!important;gap:1px}
+body .portalMail{position:fixed;z-index:5;transform:translate(-50%,-50%)!important;width:36px;height:36px;padding:0;border:0;background:transparent;box-shadow:none}
+.portalMail svg,#mesh [data-letter]{cursor:pointer;filter:drop-shadow(0 1px 2px #402208) drop-shadow(0 0 3px #fff3ac)}
+body.regionActive .portalMail,.portalMail[hidden],body:has(#modal:not([hidden])) .portalMail{display:none!important}
+#dialog .mealList{color:#275335;padding:4px 6px;background:#e8e8bc;border-radius:6px;line-height:1.35}
+#dialog .foodNote{background:#e8e8bc;color:#24452c;padding:8px 14px;margin:6px;border-radius:8px;font-size:15px;line-height:1.35}
+#dialog .foodNote summary{font-weight:bold;cursor:pointer}
+#dialog .mealList div{font-weight:400;text-align:left}
+#dialog .breed-grid:has([data-breed-option]){display:grid!important;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr))!important;overflow:auto;max-height:51vh}
+#dialog :is(.breed-card,.eco-card):has(.mealList){height:auto!important;max-height:none!important;overflow:visible}
+
+/* Reading and filing the Keeper's letters. */
+.flyingMail{position:fixed;left:0;top:0;z-index:2147483500;pointer-events:none;width:48px;height:48px;filter:drop-shadow(0 5px 6px #38200a66)}
+.flyingMail svg{display:block;width:100%;height:100%}
+#mesh .readySeed:focus-visible rect:last-of-type,#mesh .readySeed:hover rect:last-of-type{stroke:#fffad3;stroke-width:3}
+#mesh .readySeed:hover rect:first-of-type{fill:transparent;stroke:none}
+#mesh [data-grow]:hover rect:last-of-type{fill:#865423}
+#dialog .keeperLetter,#dialog .letters{text-align:center;color:#49321d}
+#dialog .keeperLetter{padding:clamp(14px,2.5vw,32px);background:linear-gradient(110deg,#fff7dc,#ffefc3);border:1px solid #cda86d;border-radius:14px;box-shadow:inset 0 0 25px #c8954724}
+#dialog .keeperLetter small{font:600 13px system-ui;letter-spacing:.11em;color:#886232}
+#dialog .keeperLetter :is(h2,h3){font:bold clamp(20px,2.1vw,28px) Georgia;margin:10px auto}
+#dialog .keeperLetter blockquote{text-align:left;font:clamp(17px,1.42vw,21px)/1.55 Georgia;margin:20px 0}
+#dialog .keeperLetter>p{text-align:right;font:italic 18px Georgia;color:#70412a}
+#dialog .keeperLetter>svg{width:64px;height:64px}
+#dialog:has(.letters){width:min(960px,96vw)}
+#dialog .shelf{display:grid;grid-template-columns:34% 1fr;gap:15px;align-items:center}
+#dialog .shelf nav{display:grid;gap:4px}
+#dialog .shelf button{font:600 14px/1.3 system-ui;text-align:left;padding:8px 10px}
+#dialog .shelf [aria-pressed=true]{color:#fff9dc;background:#26553e}
+#dialog .folio button{font-size:14px}
+#dialog :is(.book,.atlas,.letters,.light-guide) [hidden]{display:none!important}
+#dialog .book-left .journal-family-link{padding:9px 12px;font-size:16px}
+#dialog .journal-family-link small,#dialog .book-left .lineSummary{display:block;text-align:left;font:14px/1.35 system-ui}
+#dialog .book-page{padding:12px 18px}
+#dialog .book-page p,#dialog .book-page blockquote{margin:5px 0;line-height:1.3}
+#dialog .book-page textarea{height:60px}
+#dialog .book-page img.field-photo{max-height:90px;width:auto}
+#dialog .book-right p svg{float:left}
+#dialog .book-right p:has(svg){display:flow-root}
+#dialog .book-page .pagesUI{margin:4px 0}
+#dialog .book-spread{height:auto;min-height:0;grid-template-rows:auto}
+#dialog .book-spread .book-page{max-height:none;overflow:visible;scrollbar-gutter:auto}
+#dialog .pagesUI{display:flex;align-items:center;justify-content:center;gap:10px;margin:5px 0;font:600 14px system-ui}
+#dialog .pagesUI button{height:30px;width:44px;padding:0;line-height:1}
+#dialog .pagesUI button:disabled{opacity:.38}
+/* Collection, selection and wind share the same reading order. */
+#game #dialog:has(.eco-cards,.atlas.breed){width:min(1130px,96vw);max-width:96vw;padding:14px 18px;max-height:95dvh}
+#dialog .atlas.breed{width:100%}
+#dialog .atlas.breed h2,#dialog .atlas.plantSheet h2{font-size:24px;margin:2px}
+#dialog .atlas.breed>p,#dialog .atlas:has(.eco-cards)>p,#dialog .atlas.plantSheet>p{font:14px/1.32 system-ui;margin:5px auto;max-width:85ch}
+#dialog .atlas .foodNote,#dialog .breed details{margin:5px 0;padding:4px 10px;font:14px/1.35 system-ui;text-align:center}
+#dialog .atlas summary{cursor:pointer;font-weight:600;color:#2e5139}
+#dialog .atlas .changeStats{font:600 14px system-ui;padding:5px 16px;margin:3px;border-radius:18px;background:#f9edce;box-shadow:none;border:1px solid #bb9961}
+#dialog .atlas .changeStats[aria-pressed=true]{background:#2a533e;color:white}
+#game #dialog .atlas :is(.breed-grid,.eco-cards){
+ display:grid!important;grid-template-columns:repeat(var(--cols,2),minmax(0,1fr))!important;
+ gap:10px;max-height:none!important;height:auto;overflow:visible!important;margin:6px auto;padding:1px
+}
+#game #dialog .atlas.showParents>:is(.breed-grid,.pagesUI,.breed-name){display:none!important}
+#dialog .atlas .breed-grid>.breed-card,#dialog .eco-cards>.eco-card{
+ display:flex;flex-direction:column;gap:4px;align-items:stretch;min-width:0;height:auto;padding:10px;
+ border:1px solid #b69864;border-radius:13px;background:linear-gradient(#fffae9,#ffefcf);box-shadow:0 2px 3px #764a1826;
+ color:#3f341f;text-align:center
+}
+#dialog .eco-cards>.eco-card:not(:disabled):hover,#dialog .breed-card:has([aria-pressed=true]){background:#f1f4d4;box-shadow:inset 0 0 0 2px #54805a}
+#dialog .breed-card-title h3,#dialog .eco-card>b{font:bold 18px/1.15 Georgia;margin:0;overflow-wrap:anywhere}
+#dialog .breed-card-title small,#dialog .eco-cards small{font:14px/1.2 system-ui}
+#dialog .breed-card button{margin: auto 0 0;text-align:center;padding:7px 5px;font-size:15px}
+#dialog .sortInfo{display:flex;flex-direction:column;gap:6px;width:100%;min-width:0;font:14px/1.28 system-ui;color:#264334;text-align:left}
+#dialog .sortInfo .botany{display:flex;justify-content:center;align-items:center;gap:12px;line-height:1.42}
+#dialog .sortInfo .botany img{display:block;width:74px;height:68px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 3px 2px #48311524)}
+#dialog .sortInfo .botany b{font-variant-numeric:tabular-nums}
+#dialog .sortInfo :is(.harvestStats,.genetics,.dietList){display:grid;gap:2px}
+#dialog .sortInfo :is(.harvestStats,.genetics)>span{display:flex;gap:7px;align-items:center;padding:2px 7px;background:#edeed9;border-radius:5px;min-height:23px}
+#dialog .sortInfo :is(.harvestStats,.genetics)>span>b{margin-left:auto;font-variant-numeric:tabular-nums;white-space:nowrap}
+#dialog .sortInfo .traitIcon{display:inline-block;flex:0 0 19px;width:19px;height:19px;filter:none}
+#dialog .sortInfo .dietList{background:#e1ebc7;padding:6px 8px;border-radius:7px}
+#dialog .sortInfo .dietList>span{overflow-wrap:anywhere}
+#dialog .sortInfo .dietList b{color:#205528}
+#dialog .atlas:has(.eco-cards,.breed-grid) .genetics{display:none}
+#dialog .atlas.showGenes .sortInfo .genetics{display:grid}
+#dialog .atlas.showGenes .sortInfo :is(.harvestStats,.dietList){display:none}
+#dialog :is(.plantSheet,.wind-panel) .sortInfo{display:grid;grid-template-columns:1fr 1.15fr;align-items:start;gap:5px 10px}
+#dialog :is(.plantSheet,.wind-panel) .sortInfo .botany{grid-column:1;grid-row:1}
+#dialog :is(.plantSheet,.wind-panel) .sortInfo .harvestStats{grid-column:1;grid-row:2}
+#dialog :is(.plantSheet,.wind-panel) .sortInfo .genetics{grid-column:2;grid-row:1/3}
+#dialog :is(.plantSheet,.wind-panel) .sortInfo .dietList{grid-column:1/-1;grid-template-columns:repeat(2,1fr);text-align:center}
+#dialog .atlas.plantSheet :is(.soilInfo,.weatherPair){margin:6px auto}
+#dialog .atlas.plantSheet .weatherPair>div{padding:6px}
+#dialog .atlas.plantSheet .weatherPair>div img{max-height:22px}
+#dialog .atlas:has(.pages) .pages p{line-height:1.3;margin:7px 0}
+#dialog .atlas:has(.pages) .pages h3{font-size:19px}
+#dialog .breed .breed-name{position:static;margin:7px 0}
+#dialog .breed-name input{border-radius:8px;border:1px solid #ad8952;padding:6px 9px;background:#fff9ed;font:15px system-ui}
+#dialog .breed .actions,#dialog .atlas:has(.eco-cards) .actions{position:static;margin:5px 0 0}
+#dialog .wind-sources{max-height:none;overflow:visible}
+#dialog .sunChoices{max-height:none;overflow:visible;display:grid;grid-template-columns:repeat(2,1fr);gap:5px}
+@media(max-height:720px){
+ #dialog .sortInfo .botany img{height:57px}
+ #dialog .sortInfo{gap:4px}
+ #dialog .atlas.breed>small,#dialog .atlas:has(.eco-cards)>small{display:none}
+}
+@media(max-width:700px){
+ #dialog .shelf,#dialog .atlas .pages,#dialog .book-spread{grid-template-columns:1fr}
+ #dialog .shelf nav{grid-template-columns:1fr 1fr}
+ #dialog .shelf button{font-size:13px;padding:5px}
+ #dialog .atlas .pages article+article{border:none;padding:0}
+ #dialog .book-spread{grid-template-rows:auto auto}
+ #dialog .book-page{padding:9px}
+ #dialog .sortInfo{font-size:14px}
+ #dialog .sunChoices{grid-template-columns:1fr}
+}
+@media(max-width:510px){
+ #dialog :is(.plantSheet,.wind-panel) .sortInfo{display:flex}
+ #dialog .atlas .actions button{padding:6px 8px}
+}
+
+#dialog .folio{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:4px;margin:0 auto 9px}
+#dialog .folio button{padding:7px 13px}
+#dialog .family-food .traitIcon,#dialog .soilInfo .traitIcon{width:19px;height:19px;vertical-align:middle}
+#dialog:has(.family-book),#dialog:has(.atlas .pages){width:min(96vw,1020px)}
+#dialog .family-book{width:100%}
+#dialog .family-layout .family-details{overflow:visible;max-height:none}
+#dialog .family-layout .family-ancestry{max-height:58dvh}
+#dialog .family-children [hidden], #dialog #islandChecklist [hidden]{display:none!important}
+#dialog .family-compare :is(th,td){padding:4px;font-size:14px}
+#dialog .family-node{padding:4px 7px}
+#dialog .family-ancestry #treeDepth{margin-top:6px;padding:6px 12px;font:14px system-ui}
+#dialog:has(.herbarium){width:min(1130px,96vw);max-width:96vw}
+#dialog .pages #islandChecklist+.pagesUI button{display:inline-block;text-align:center;width:48px;padding:2px}
+#dialog .atlas:has(#islandChecklist) .pages{grid-template-columns:1.17fr 1fr}
+#dialog .atlas:has(#islandChecklist) p{font-size:14px;line-height:1.35}
+#dialog .atlas #islandChecklist p{padding:8px 10px;background:#efe7c5;border-radius:8px}
+#dialog:has(.wind-panel){width:min(94vw,755px)}
+body.regionActive .growBadge,body:has(#modal:not([hidden])) .growBadge{display:none!important}
+@media(max-width:700px){#dialog .atlas:has(#islandChecklist) .pages{grid-template-columns:1fr}#dialog .folio button{padding:6px 8px}}
+
+/* Reserve the last 110 pixels for zoom controls on narrow displays. */
+@media(max-width:600px) and (min-height:501px), (max-width:479px){
+ #game #hud #left8 #isle8 .quest{width:calc(100vw - 132px);display:grid;grid-template-columns:1fr 1.24fr 1fr;gap:3px}
+ #game #hud #left8 #isle8 .quest :is(#journal,#map11,#cloakFirst){box-sizing:border-box;min-width:0;width:100%;margin:0;padding:2px;height:35px;font-size:11px;line-height:1.04;white-space:normal}
+ #game #hud #left8 #isle8 .quest #journalLabel::after{font-size:clamp(10px,3vw,11px)}
+}
+@media(min-width:480px) and (max-height:500px){
+ #game #hud #left8{width:clamp(145px,22vw,190px);gap:4px}
+ #game #hud #left8 #isle8 .quest{padding:5px 7px;max-height:none;display:grid;grid-template-columns:1fr 1fr;gap:3px}
+ #game #hud #left8 #isle8 .quest :is(small,h2,#journal,#guide6){grid-column:1/-1;margin:0;max-width:100%;font-size:11px}
+ #game #hud #left8 #isle8 .quest :is(#journal,#map11,#cloakFirst){font-size:11px;margin:0;padding:2px;min-height:31px;line-height:1.04;width:100%;white-space:normal}
+ #game #hud #left8 #isle8 .quest:after,#game #hud #journal img{display:none}
+ #game #hud #left8 #tasks8 .quest{padding:5px 7px;max-height:calc(100dvh - 235px);overflow-y:auto;font-size:12px}
+ #game #controls #toolbar .tool{height:56px;min-height:0;padding:1px 3px}
+ #game #controls #toolbar .tool img{height:24px;width:24px}
+ #game #controls #toolbar .tool small{display:none}
+ #game #controls #toolbar{padding-block:3px}
+ #game #controls #help{position:absolute;bottom:0;right:0;width:58px;font-size:11px;white-space:normal;height:50px}
+ #game #controls{height:auto;min-height:0}
+ #game #controls #hint{display:none}
+}
+@media(min-width:480px) and (max-height:500px){
+ #game #controls .foot{display:contents}
+ #game #controls .foot>span{display:none}
+ #game #controls #toolbar{width:min(74vw,560px);margin-inline:auto;display:grid;grid-template-columns:repeat(6,minmax(0,1fr))!important}
+ #game #controls #toolbar .tool{width:100%;min-width:0}
+ #game #hud #left8 #tasks8 .quest{max-height:calc(100dvh - 270px);box-sizing:border-box}
+ #game #hud #left8 #tasks8 .quest *{font-size:12px;line-height:1.15}
+}
+@media(min-width:480px) and (max-width:660px) and (max-height:500px){
+ #game #hud #left8 #isle8 .quest small,#game #hud #left8 #isle8 #guide6{display:none}
+ #game #hud #left8 #isle8{width:142px}
+ #game #hud #left8 #tasks8{width:142px}
+ #game #hud #left8 #tasks8 .quest{max-height:calc(100dvh - 216px)}
+ #game #controls #toolbar{width:71vw;padding-inline:3px;gap:2px}
+ #game #controls #toolbar .tool{padding:1px;font-size:10px}
+ #game #controls #toolbar .tool span{font-size:10px}
+ #game #controls #help{width:48px}
+ #game #tracks8 {top:var(--life-top);bottom:auto;right:5px}
+}
+@media(max-width:600px) and (min-height:501px){
+ body.regionActive #game #dialog .region #landscape{inset:var(--field-top,25%) 0 var(--field-bottom,40%)}
+}
+@media(max-width:600px) and (min-height:501px) and (max-height:740px){
+ #game #controls #toolbar .tool{height:49px;min-height:0;padding:1px}
+ #game #controls #toolbar .tool img{height:22px;width:22px}
+ #game #controls #toolbar .tool small{display:none}
+ #game #controls #toolbar .tool span{font-size:12px}
+ #game #controls #toolbar{padding-block:3px}
+ #game #hud #tasks8 .quest{max-height:90px;overflow:auto}
+}
+@media(max-width:900px){
+ #game #landscape #edgeWords{left:50%!important;transform:translateX(-50%);top:3px!important;font:600 12px/1.2 Georgia;max-width:205px;width:max-content;padding:4px 8px}
+}
+@media(min-width:480px) and (max-width:760px) and (max-height:500px){
+ #game #hud #left8 #isle8 .quest,#game #hud #left8 #tasks8 .quest{min-width:0;width:100%;max-width:100%}
+ #game #hud #left8 #isle8,#game #hud #left8 #tasks8{width:24vw}
+ body.regionActive #game #dialog .region #landscape{inset:44px 21% 68px 29%}
+}
+
+dialog.islandPreview{box-sizing:border-box;margin:auto;width:min(94vw,800px);max-height:96dvh;overflow:auto;padding:14px;color:#294232;background:#fff3d4;border:3px solid #937341;border-radius:20px;text-align:center;box-shadow:0 12px 50px #122c3666}
+dialog.islandPreview::backdrop{background:#102927b8;backdrop-filter:blur(4px)}
+.islandPreview small{font:bold 12px system-ui;letter-spacing:1px}
+.islandPreview h2{margin:4px 0 10px;font:bold clamp(18px,4vw,27px) Georgia}
+.islandPreview canvas{position:static;display:block;width:100%;height:auto;max-height:56dvh;object-fit:contain;background:#91b5de center/cover;border-radius:12px;pointer-events:none}
+.islandPreview p{font:16px/1.35 Georgia;margin:10px 0}
+.islandPreview button{color:#fff3d4;background:#284935;border-radius:10px;padding:9px 22px;min-height:42px}
+@media(max-height:500px){dialog.islandPreview{padding:6px}.islandPreview small{display:none}.islandPreview p,.islandPreview h2{margin:3px 0}.islandPreview canvas{max-height:48dvh}}
+.previewGoals{text-align:left;margin:8px 0;padding:8px 10px;border:1px solid #af9569;border-radius:8px;background:#fff8df}
+.previewGoals summary{cursor:pointer;font-weight:bold}
+.previewGoals h3{margin:8px 0 2px;font-size:1em}
+.previewGoals ul{padding-left:20px;margin:4px 0;font-size:.92em;line-height:1.35}

@@ -1,0 +1,221 @@
+{
+  "status": "Design proposal, not current code. I is topology shorthand only: actual accepted map/art authoritative. For II–VI validate reachability and balance before changing limits. Row-major, r/c 0-based; X blocked; G etc must be explicitly classified by terrain contract.",
+  "legend": {
+    "X": "За пределами острова",
+    "A": "Входная арка",
+    "E": "Выходная арка",
+    "G": "Почва / поляна",
+    "D": "Сухостой",
+    "R": "Камень",
+    "S": "Родник",
+    "C": "Русло",
+    "W": "Вода",
+    "J": "Мост / переход",
+    "F": "Лес / тень",
+    "P": "Пойма",
+    "H": "Сухая возвышенность",
+    "B": "Пепельная почва",
+    "L": "Лавовая трещина",
+    "I": "Лёд / берег",
+    "M": "Скальный уступ",
+    "T": "Древо EDEN"
+  },
+  "islands": [
+    {
+      "id": "awakening",
+      "title": "I · Пробуждение",
+      "size": 6,
+      "cap": 6,
+      "animals": "Кролик · бабочка",
+      "weather": "Обычные дни / мягкая засуха",
+      "rows": [
+        "ADGDGG",
+        "GGRGGG",
+        "GGSGGD",
+        "GGGGCG",
+        "DGGWGG",
+        "GGGGGE"
+      ],
+      "palette": [
+        "#9ca875",
+        "#6d8350",
+        "#86bfd1",
+        "#9a7958"
+      ],
+      "focus": "Существующая планировка: сохранить точные ассеты и геометрию.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 32,
+        "totalPassable": 32,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    },
+    {
+      "id": "forest",
+      "title": "II · Шепчущий лес",
+      "size": 7,
+      "cap": 8,
+      "animals": "Олень · сова",
+      "weather": "Свет и тень, без засухи",
+      "rows": [
+        "XAFGFGX",
+        "GFFGGFG",
+        "GGFGGFG",
+        "WGGFGGG",
+        "WWGGFGG",
+        "WWGGGGG",
+        "XGGGFEX"
+      ],
+      "palette": [
+        "#476c4e",
+        "#708a57",
+        "#d0b779",
+        "#6b866c"
+      ],
+      "focus": "Лесная опушка и роща, небольшой водоём слева.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 40,
+        "totalPassable": 40,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    },
+    {
+      "id": "river",
+      "title": "III · Тихая река",
+      "size": 8,
+      "cap": 10,
+      "animals": "Лягушка · ящерица",
+      "weather": "Паводок / спокойная вода",
+      "rows": [
+        "XAGGGGXX",
+        "GHHGWWGG",
+        "GHHWWPGG",
+        "GGJPPPGG",
+        "GWWPPHGG",
+        "GWPGHHGG",
+        "GWWGGHHG",
+        "XXWGGGEX"
+      ],
+      "palette": [
+        "#67a79c",
+        "#7ea6c1",
+        "#d1be83",
+        "#537f69"
+      ],
+      "focus": "Извилистая река, влажный берег и солнечные камни.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 48,
+        "totalPassable": 48,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    },
+    {
+      "id": "ash",
+      "title": "IV · Пепельные земли",
+      "size": 9,
+      "cap": 12,
+      "animals": "Лиса · скорпион",
+      "weather": "Жара / обычные дни",
+      "rows": [
+        "XXABBBGXX",
+        "XBBBBBGGX",
+        "BBLBBBGGG",
+        "BBLLBBGGG",
+        "BBBBLBBGG",
+        "BBGBLBBGG",
+        "BGGGBBBWW",
+        "XGGGBBGWW",
+        "XXGGGBBEX"
+      ],
+      "palette": [
+        "#6c6661",
+        "#a06c4e",
+        "#d19658",
+        "#66564d"
+      ],
+      "focus": "Пепельные участки и маленький оазис справа внизу.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 62,
+        "totalPassable": 62,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    },
+    {
+      "id": "crystal",
+      "title": "V · Хрустальный край",
+      "size": 10,
+      "cap": 14,
+      "animals": "Горный козёл · снежный барс",
+      "weather": "Заморозок / оттепель",
+      "rows": [
+        "XXXAMMMXXX",
+        "XXMGGGMMXX",
+        "XMGGGGGMMX",
+        "MGGGIIGGMM",
+        "MGGIWWIGGM",
+        "MGGIWWIGGM",
+        "MMGGIIGGGM",
+        "XMGGGGGGGX",
+        "XXMMGGMGEX",
+        "XXXMMMMXXX"
+      ],
+      "palette": [
+        "#c8dce2",
+        "#8298b2",
+        "#89b9c9",
+        "#66748b"
+      ],
+      "focus": "Высотные уступы и озеро в центре; защищённые долины.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 46,
+        "totalPassable": 46,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    },
+    {
+      "id": "heart",
+      "title": "VI · Сердце EDEN",
+      "size": 12,
+      "cap": 18,
+      "animals": "Олени · бабочки · лягушки · феникс",
+      "weather": "Разные условия в зонах",
+      "rows": [
+        "XXXAGFFGXXXX",
+        "XXGGFFGGGGXX",
+        "XGGFFGGWWGGX",
+        "GGFFGGWWPGGG",
+        "GGGFGGWPPGHG",
+        "GGGGGTWPPHHG",
+        "GGGGBGGGGHHG",
+        "GBBBBGGGIIHG",
+        "GBBBBGGGIIGG",
+        "XGBBGGGGGGGX",
+        "XXGGGGGGGGXX",
+        "XXXXGGGEXXXX"
+      ],
+      "palette": [
+        "#638b62",
+        "#6db0b9",
+        "#b99967",
+        "#b9d1da"
+      ],
+      "focus": "Лес, влажная долина, пепел и высокогорье; центр — Древо EDEN.",
+      "designConnectivityCheck": {
+        "passableLegend": "A,E,G,D,F,P,H,B,I,J",
+        "reachableCells": 110,
+        "totalPassable": 110,
+        "exitReachable": true,
+        "note": "Static 4-neighbor test of proposal only; not a playthrough or production hit-test."
+      }
+    }
+  ]
+}
