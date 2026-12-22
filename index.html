@@ -326,7 +326,8 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
 /* Сданный проект со звёздочкой: поверх зелёного свечения — радужная подсветка, из-за плитки вылетают звёздочки.
    Плитка — свой слой (isolation), поэтому подсветка и звёздочки с z-index: -1 лежат над её тенью, но под обложкой и подписью. */
 @property --rainbow-turn { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
-.tile.starred.submitted { isolation: isolate; overflow: visible; }
+/* min-height: 0 — без overflow: hidden квадратная плитка иначе растягивается по высоте обложки */
+.tile.starred.submitted { isolation: isolate; overflow: visible; min-height: 0; }
 .tile.starred.submitted figure { overflow: hidden; border-radius: 17px 17px 0 0; }
 .tile.starred.submitted .tile-body { border-radius: 0 0 17px 17px; }
 .tile.starred.submitted::before, .tile.starred.submitted::after {
@@ -697,7 +698,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-22.1"></script>
+<script src="students/projects.js?v=2026-12-22.2"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
