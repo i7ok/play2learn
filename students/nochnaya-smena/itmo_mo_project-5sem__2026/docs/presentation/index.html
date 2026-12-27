@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ночная смена · Методы оптимизации</title>
+<link rel="stylesheet" href="slides.css?v=5">
+<main>
+<section class="cover">
+<small>ИТМО &nbsp; / &nbsp; Методы оптимизации &nbsp; / &nbsp; № 4</small>
+<h1>Ночная<br>смена</h1>
+<p>Симулятор управления депо электробусов</p>
+<div>Лев Левахин &nbsp; · &nbsp; Андрей Останин</div>
+</section>
+<section hidden class="overview">
+
+<h2>Вы управляете ночной сменой</h2>
+<p>Зарядите парк к утру и вложите прибыль от рейсов в развитие сети</p>
+<div class="steps">
+<figure><img src="../prototype/art/bus-amber.webp" alt=""><b>Составьте очередь</b>Отжиг подбирает брони</figure>
+<figure><img src="../prototype/art/charger.webp" alt=""><b>Распределите мощность</b>Симплекс подбирает кВт</figure>
+<figure><img src="../prototype/art/station.webp" alt=""><b>Расширяйте сеть</b>Новые посты и районы</figure>
+</div>
+<aside>Я Ася, энергетик депо <em>Начнём с двух машин, а к финалу выпустим на линию сразу 12</em></aside>
+</section>
+<section hidden>
+
+<h2>Как два метода делят работу?</h2>
+<p>Один пост обслуживает одну машину за раз · Мощность всей сети ограничена</p>
+<div class="flow">
+<figure><b>Имитация отжига</b>Меняет очередь
+<div class="queue"><img src="../prototype/art/bus-mint.webp" alt="B"><img src="../prototype/art/bus-amber.webp" alt="A"></div>
+<div class="hours">B · 00:00<span>A · 01:00</span></div></figure>
+<div class="exchange">Брони по часам<i></i><i></i>Цена или штраф<br>за недозаряд</div>
+<figure><b>Симплекс-метод</b>Подбирает мощность
+<div class="power"><span>1 кВт</span><span>2 кВт</span></div>
+<div class="hours">B · 00:00<span>A · 01:00</span></div></figure>
+</div>
+<aside>Иногда отжиг принимает более дорогой план <em>Так он может найти выход из локального минимума</em></aside>
+</section>
+<section hidden class="play">
+<header><b>Кому отдадим дешёвый час?</b><button id="restart">Сначала ↻</button></header>
+<iframe title="Первая смена без сохранения" src="../prototype-v2/city.html?demo=4"></iframe>
+</section>
+<section hidden class="economy">
+
+<h2>Почему мы доверяем алгоритмам?</h2>
+<p>Один пост · 4 часа · тарифы 1, 1, 5 и 7 ₽/кВт·ч · три сценария возврата</p>
+<div class="chart">
+<div>Брони по часам</div><b>Средний счёт</b><b>Худший счёт</b>
+<div><b>Минимакс</b><code>— &nbsp; A &nbsp; B &nbsp; —</code></div>
+<div class="bar" style="--w:47.17%">93,75 ₽</div><div class="bar" style="--w:47.17%">93,75 ₽</div>
+<div><b>Минимум среднего</b><code>A &nbsp; B &nbsp; A &nbsp; B</code></div>
+<div class="bar" style="--w:40.75%">81 ₽</div><div class="bar costly" style="--w:100%">198,75 ₽</div>
+</div>
+<div class="result">Минимакс &nbsp; · &nbsp; 18,75 × 1 + 15 × 5 = <strong>93,75 ₽</strong> &nbsp; во всех трёх сценариях</div>
+<div class="proof"><div><b>54 расписания</b>Проверили все варианты броней</div><div><b>Оба минимума совпали</b>Сверили с HiGHS, проверили заряд и лимиты</div></div>
+</section>
+<section hidden class="finish">
+<h2>Топ проблем</h2>
+<div class="closing">
+<div>
+<b>01 &nbsp; Придумать сеттинг и игровой процесс</b>
+<p>Выбрали ночную смену в депо, где экономия на зарядке позволяет расширять парк</p>
+<b>02 &nbsp; Связать два алгоритма</b>
+<p>Отжиг передаёт брони, симплекс возвращает стоимость плана или штраф за недозаряд</p>
+<b>03 &nbsp; Реализовать расчёт при задержках</b>
+<p>Пока диспетчер не знает, кто опоздает, мощности в одинаковых ситуациях должны совпадать</p>
+</div>
+<a href="https://github.com/leonardoWer/itmo_mo_project-5sem__2026" target="_blank" rel="noopener"><img src="repo.png" alt="QR-код репозитория на GitHub">Открыть репозиторий ↗</a>
+</div>
+<div class="farewell">Спасибо за внимание!</div>
+</section>
+<footer><a href="../prototype-v2/index.html">‹ В игру</a><nav aria-label="Маршрут презентации"></nav><button id="full">На весь экран</button><button id="prev" aria-label="Назад">←</button><output></output><button id="next" aria-label="Вперёд">→</button></footer>
+</main>
+<script src="slides.js?v=4"></script>
+</html>

@@ -1,0 +1,17 @@
+@startuml
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 15
+skinparam ArrowColor #17566B
+skinparam defaultTextAlignment center
+skinparam backgroundColor white
+state Initial <<choice>>
+[*] --> Initial
+Initial --> Closed : [owned = false]
+Initial --> Planning : [owned = true]
+Closed --> Planning : покупка
+Planning --> Planning : отказ
+Planning --> Active : успешный выпуск
+Active --> Active : выплата или резерв
+Active --> Planning : инцидент или покупка с остановкой
+@enduml
