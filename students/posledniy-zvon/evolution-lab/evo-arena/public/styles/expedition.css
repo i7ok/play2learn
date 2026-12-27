@@ -1,0 +1,481 @@
+.steps,
+.arena,
+.plan {
+  display: grid;
+  gap: 10px;
+  align-items: center;
+}
+.steps {
+  grid-template-columns: repeat(6, 1fr);
+  text-align: center;
+}
+.steps span {
+  border-bottom: 2px solid #524550;
+  padding: 9px;
+}
+.steps .on {
+  color: var(--gold);
+  border-color: var(--gold);
+}
+.arena {
+  grid-template-columns: 1fr 0.85fr 1fr;
+  text-align: center;
+  background: radial-gradient(ellipse at bottom, #492932, transparent 70%), #19161e;
+}
+.center {
+  border-inline: 1px solid #5b444c;
+  padding: 20px;
+}
+.fighter .pet {
+  height: 165px;
+}
+.bar {
+  margin: auto;
+  position: relative;
+  max-width: 300px;
+  background: #382329;
+  border-radius: 4px;
+  overflow: hidden;
+}
+.bar i {
+  position: absolute;
+  background: linear-gradient(90deg, #843340, #b9544e);
+  height: 100%;
+  left: 0;
+}
+.bar b {
+  position: relative;
+  font-size: 14px;
+}
+.moves {
+  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+}
+.moves article {
+  margin: 0;
+  padding: 14px;
+}
+.moves small {
+  display: block;
+  min-height: 30px;
+}
+.plan {
+  grid-template-columns: 1fr 100px 100px 2fr 2fr;
+  margin-top: 22px;
+}
+.plan small {
+  grid-column: 1/-1;
+  color: var(--muted);
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--edge);
+}
+.plan select {
+  width: 100%;
+}
+
+.arena {
+  overflow: hidden;
+  isolation: isolate;
+}
+.fighter {
+  position: relative;
+}
+.fighter .pet {
+  transform-origin: 50% 90%;
+}
+.arena .center {
+  padding: 10px;
+  display: grid;
+  align-content: center;
+  min-height: 165px;
+}
+.moves .action {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  font-weight: 600;
+  background: linear-gradient(115deg, var(--wash), #1c1922);
+  border-color: var(--tone);
+  min-height: 58px;
+  color: #fff4de;
+}
+.m1 {
+  --tone: #ffc57f;
+  --wash: #754122;
+}
+.m2 {
+  --tone: #8ed8eb;
+  --wash: #1e495b;
+}
+.m3 {
+  --tone: #d9adff;
+  --wash: #503462;
+}
+.m4 {
+  --tone: #ff8f94;
+  --wash: #68232b;
+}
+.moves .action:enabled:hover,
+.moves .playing {
+  box-shadow: 0 0 16px -6px var(--tone);
+  background: var(--wash);
+  opacity: 1;
+}
+.symbol {
+  width: 34px;
+  height: 34px;
+  color: var(--tone);
+  flex-shrink: 0;
+}
+.move {
+  display: flex;
+  flex-direction: column;
+  text-align: center;
+}
+.numbers {
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+  padding-block: 9px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.queries {
+  margin-top: auto;
+}
+.moves small {
+  min-height: 0;
+  margin-bottom: 6px;
+}
+.roadFoot {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  justify-content: space-between;
+  font-size: 14px;
+  color: var(--muted);
+}
+.roadFoot details {
+  max-width: 510px;
+}
+.float {
+  position: absolute;
+  z-index: 5;
+  pointer-events: none;
+  top: 17%;
+  left: 50%;
+  font: bold 33px Georgia;
+  color: #ff9b83;
+  text-shadow:
+    0 2px 6px black,
+    0 0 20px #751100;
+  animation: rise 0.95s both;
+  white-space: nowrap;
+}
+.float.safe {
+  color: #abf2f7;
+}
+.fighter.cast .pet {
+  animation: lunge 0.87s both;
+}
+.fighter.cast2 .pet,
+.fighter.cast3 .pet {
+  animation: brace 0.85s both;
+}
+.fighter.retaliate .pet {
+  animation: reply 1.2s both;
+}
+.fighter.wound .pet {
+  animation: shake 0.49s;
+}
+.fighter.wound:after {
+  content: '';
+  position: absolute;
+  inset: 23% 22% auto;
+  height: 5px;
+  border-radius: 100%;
+  background: #ffefd1;
+  box-shadow: 0 0 13px var(--hit);
+  animation: slash 0.48s both;
+}
+.fighter.fallen .pet {
+  animation: fall 0.85s both;
+}
+.ward {
+  position: absolute;
+  top: 23%;
+  left: 60%;
+  animation: deflect 1.3s both;
+  --tone: #bbecff;
+  filter: drop-shadow(0 0 8px #339cfe);
+}
+.ward .symbol {
+  width: 80px;
+  height: 80px;
+}
+.arena .center {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  min-width: 0;
+}
+.intent {
+  width: 100%;
+  border: 1px solid color-mix(in srgb, var(--tone) 50%, transparent);
+  border-radius: 8px;
+  padding: 13px 5px;
+  background:
+    radial-gradient(ellipse at top, color-mix(in srgb, var(--tone) 17%, transparent), transparent 82%),
+    #170f18;
+  box-shadow: inset 0 0 26px #0005;
+}
+.signal,
+.incoming {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.signal {
+  color: var(--tone);
+  font-size: 12px;
+  letter-spacing: 1.6px;
+  text-transform: uppercase;
+}
+.signal .symbol {
+  width: 24px;
+  height: 24px;
+}
+.intent h2 {
+  font-size: clamp(23px, 2.1vw, 31px);
+  margin: 7px 0;
+}
+.incoming {
+  font-size: 13px;
+  color: #dfcfd0;
+}
+.incoming b {
+  font: bold 30px Georgia;
+  color: var(--tone);
+}
+.intent span {
+  display: inline-block;
+  font-size: 14px;
+  color: #f7dccc;
+  margin-top: 6px;
+}
+.inTurn {
+  background: radial-gradient(ellipse at 30% 36%, #51402a, transparent 58%), #16151d;
+}
+.inTurn.enemyTurn {
+  background: radial-gradient(ellipse at 70% 36%, #662932, transparent 58%), #16151d;
+}
+.inTurn .center {
+  justify-content: flex-end;
+  padding: 0 6px 6px;
+}
+.inTurn .center h2 {
+  font-size: 23px;
+  margin: 2px;
+}
+.inTurn .center p {
+  margin: 0;
+  color: #e3c9b3;
+}
+.enemyTurn .center small {
+  color: #ff9883;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+}
+.fighter .pet {
+  position: relative;
+}
+.fighter.retaliate .pet,
+.fighter.cast .pet {
+  z-index: 2;
+}
+.fighter .ward {
+  z-index: 4;
+}
+.fighter.wound:after {
+  z-index: 3;
+}
+.burst {
+  position: absolute;
+  left: 50%;
+  top: 30%;
+  z-index: 4;
+  pointer-events: none;
+  animation: explode 0.55s both;
+}
+.burst i {
+  position: absolute;
+  height: 3px;
+  transform-origin: left center;
+  background: linear-gradient(90deg, transparent 45%, var(--hit), white);
+  border-radius: 100%;
+  filter: drop-shadow(0 0 5px var(--hit));
+}
+@keyframes explode {
+  0% {
+    transform: scale(0.1);
+  }
+  38% {
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
+  }
+}
+@keyframes lunge {
+  25% {
+    transform: translate(-23px, -5px) rotate(-13deg);
+    filter: drop-shadow(0 0 15px #ffd471);
+  }
+  52% {
+    transform: translate(var(--reach), -6px) rotate(15deg);
+    filter: drop-shadow(-18px 0 12px #ecab61);
+  }
+  64% {
+    transform: translate(calc(var(--reach) * 0.89), -10px) rotate(9deg);
+  }
+}
+@keyframes reply {
+  0%,
+  100% {
+    transform: translate(0) rotate(0);
+  }
+  26% {
+    transform: translate(42px, -6px) rotate(19deg) scale(1.06);
+    filter: drop-shadow(0 0 17px var(--aura));
+  }
+  39% {
+    transform: translate(48px, 4px) rotate(23deg) scale(1.09);
+    filter: brightness(1.5) drop-shadow(0 0 21px var(--aura));
+  }
+  60% {
+    transform: translate(var(--reach), -7px) rotate(-21deg) scale(1.12);
+    filter: brightness(1.4) drop-shadow(24px 0 12px var(--aura));
+  }
+  68% {
+    transform: translate(calc(var(--reach) * 0.92), -12px) rotate(-12deg);
+    filter: drop-shadow(0 0 14px var(--aura));
+  }
+  86% {
+    transform: translate(-32px, -3px) rotate(5deg);
+  }
+}
+@keyframes brace {
+  45% {
+    transform: scale(1.13) translateY(3%);
+    filter: drop-shadow(0 0 18px #76dafa);
+  }
+}
+@keyframes rise {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, 20px);
+  }
+  20%,
+  70% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-50%, -46px);
+  }
+}
+@keyframes shake {
+  20% {
+    transform: translateX(-10px);
+    filter: brightness(2);
+  }
+  45% {
+    transform: translateX(9px);
+  }
+  70% {
+    transform: translateX(-4px);
+  }
+}
+@keyframes slash {
+  0% {
+    transform: rotate(-43deg) scaleX(0.05);
+  }
+  40% {
+    transform: rotate(-43deg) scaleX(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: rotate(-43deg) scaleX(1.45);
+  }
+}
+@keyframes deflect {
+  from {
+    transform: scale(0.3);
+    opacity: 0;
+  }
+  40% {
+    transform: scale(1.25);
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes fall {
+  to {
+    transform: translateY(25px);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .float {
+    transform: translateX(-50%);
+  }
+  .fighter.wound:after {
+    display: none;
+  }
+}
+@media (max-height: 820px) {
+  .fighter .pet {
+    height: 125px;
+  }
+  .arena {
+    padding: 10px;
+  }
+  .moves article {
+    padding: 9px;
+  }
+  .fighter p,
+  .fighter h2 {
+    margin: 4px;
+  }
+  .line h1 {
+    font-size: 28px;
+    margin: 2px;
+  }
+  .steps span {
+    padding: 5px;
+  }
+}
+
+/* План похода, выбор преимуществ и контрольный опыт */
+.predict, .loadout {
+  margin: 18px 0;
+  padding: 18px 22px;
+  border: 1px solid #625344;
+  border-left: 3px solid #ba965b;
+  background: #211e1a;
+}
+.predict h3,.loadout h3 { margin: 0 0 10px; }
+.predict .fields { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 14px; }
+.predict label { display: grid; gap: 7px; color: #d3bb94; min-width: 0; }
+.predict select { width: 100%; max-width: 100%; text-overflow: ellipsis; }
+.predict .geneLab { align-items: end; flex-wrap: wrap; }
+.loadout button { display: block; width: 100%; text-align: left; margin: 6px 0; }
+.loadout button small { display: block; padding: 5px 0; white-space: normal; }
+.loadout button.on { border-color: #b69a61; background: #393223; color: #f0d7a7; }

@@ -1,0 +1,13 @@
+{
+  "name": "evo-arena",
+  "private": true,
+  "scripts": {
+    "balance": "node balance.cjs",
+    "test": "node test.cjs",
+    "build": "tsc -p . --noEmit false --module none --outFile public/game.js",
+    "check": "tsc -p . --noEmit"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

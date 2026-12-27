@@ -322,6 +322,17 @@ dialog[open] { animation: pop .22s cubic-bezier(.2, .75, .25, 1); }
   box-shadow: 0 0 0 1px rgba(214, 156, 0, .6), 0 0 70px 20px rgba(252, 198, 30, .75), 0 24px 52px -12px rgba(190, 128, 0, .6);
 }
 .submitted-badge.glow-yellow { background: #fcefc0; color: #845a00; }
+/* glow: 'red' — то же, но красное */
+.tile.submitted.glow-red {
+  border-color: #e23b30;
+  box-shadow: 0 0 0 1px rgba(205, 28, 20, .5), 0 0 32px 6px rgba(236, 34, 22, .62), 0 12px 32px -10px rgba(165, 16, 10, .55);
+}
+.tile.submitted.glow-red .tile-body { background: #fde2df; }
+.tile.submitted.glow-red:hover, .tile.submitted.glow-red:focus-visible {
+  border-color: #cf2419;
+  box-shadow: 0 0 0 1px rgba(205, 28, 20, .65), 0 0 70px 20px rgba(238, 38, 26, .72), 0 24px 52px -12px rgba(165, 16, 10, .6);
+}
+.submitted-badge.glow-red { background: #fbdcd9; color: #a3231b; }
 
 /* Сданный проект со звёздочкой: поверх зелёного свечения — радужная подсветка, из-за плитки вылетают звёздочки.
    Плитка — свой слой (isolation), поэтому подсветка и звёздочки с z-index: -1 лежат над её тенью, но под обложкой и подписью. */
@@ -698,7 +709,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-22.2"></script>
+<script src="students/projects.js?v=2026-12-27.1"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>

@@ -1,0 +1,135 @@
+.hero {
+  position: relative;
+  overflow: hidden;
+  height: 265px;
+  border: 1px solid #755046;
+  border-radius: 10px;
+  background: #17141a;
+}
+.keep {
+  width: 100%;
+  height: 100%;
+  position: absolute;
+}
+.hero > div {
+  position: relative;
+  padding: 38px;
+  height: 100%;
+  background: linear-gradient(90deg, #130e16fa 0%, #171119cf 33%, transparent 75%);
+}
+.hero h1 {
+  font-size: 49px;
+  letter-spacing: -0.03em;
+}
+.hero p {
+  margin: 10px 0 22px;
+}
+.regions,
+.cards,
+.moves {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 12px 0;
+}
+.regions button {
+  text-align: left;
+  margin: 0;
+  padding: 13px 18px;
+  font-size: 13px;
+  color: var(--muted);
+}
+.regions strong {
+  display: block;
+  font: 20px Georgia;
+  margin: 5px 0;
+  color: var(--ink);
+}
+.cards {
+  grid-template-columns: repeat(3, 1fr);
+}
+.cards article {
+  margin: 0;
+}
+.pet {
+  display: block;
+  max-width: 100%;
+  height: 160px;
+  margin: auto;
+  filter: drop-shadow(0 10px 10px #0007);
+}
+.companion {
+  gap: 25px;
+  padding: 12px 25px;
+}
+.companion .pet {
+  height: 94px;
+  margin: 0;
+}
+.companion > div:first-of-type {
+  flex: 1;
+}
+.stats {
+  display: flex;
+  gap: 15px;
+  justify-content: space-around;
+  text-align: center;
+  margin: 10px 0;
+}
+.stats span {
+  font-size: 13px;
+  color: var(--muted);
+}
+.stats b {
+  display: block;
+  font: 21px Georgia;
+  color: var(--ink);
+}
+.card {
+  text-align: center;
+  border-top: 2px solid #746976;
+  background: radial-gradient(ellipse at top, #352e3c, transparent 72%), var(--bg);
+}
+.card p {
+  min-height: 42px;
+  font-size: 14px;
+}
+.card.t1 {
+  border-color: #9472c1;
+}
+.card.t2 {
+  border-color: #dbab62;
+}
+.good,
+.done {
+  color: #93d6bf;
+}
+.bad {
+  color: #ff988a;
+}
+.glow1,
+.glow2 {
+  animation: flare 1.3s ease-out;
+}
+.glow2 {
+  --flash: #ffca67;
+}
+.glow1 {
+  --flash: #9870e3;
+}
+@keyframes flare {
+  from {
+    box-shadow: 0 0 80px 24px var(--flash);
+    filter: brightness(1.7);
+  }
+}
+.loot {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+  text-align: center;
+  flex-wrap: wrap;
+}
+.loot .pet {
+  height: 90px;
+}

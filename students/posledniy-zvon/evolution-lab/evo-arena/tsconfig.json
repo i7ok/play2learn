@@ -1,0 +1,31 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "moduleDetection": "legacy",
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [],
+    "strict": false,
+    "noEmit": true,
+    "noEmitOnError": true,
+    "skipLibCheck": true,
+    "newLine": "lf"
+  },
+  "files": [
+    "src/pass/model.ts",
+    "src/pass/encounters.ts",
+    "src/pass/art.ts",
+    "src/pass/run.ts",
+    "src/pass/coven.ts",
+    "src/pass/effects.ts",
+    "src/pass/arena.ts",
+    "src/pass/lesson.ts",
+    "src/pass/formation.ts",
+    "src/pass/atlas.ts",
+    "src/pass/tree.ts",
+    "src/pass/main.ts"
+  ]
+}

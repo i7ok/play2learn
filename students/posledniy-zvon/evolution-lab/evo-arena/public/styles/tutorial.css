@@ -1,0 +1,40 @@
+.exercise {
+  max-width: 850px;
+  margin: auto;
+}
+.exercise label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 0;
+  gap: 15px;
+}
+.exercise input {
+  width: 94px;
+}
+.exercise select {
+  max-width: 62%;
+}
+.exercise h3 {
+  margin-top: 20px;
+  color: var(--gold);
+}
+#guide section {
+  position: fixed;
+  bottom: 15px;
+  right: 24px;
+  width: 365px;
+  z-index: 5;
+  box-shadow: 0 15px 70px black;
+  border-color: var(--gold);
+}
+.highlight {
+  outline: 3px solid var(--gold);
+  outline-offset: 4px;
+  box-shadow: 0 0 24px #f4bc7877;
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+  }
+}
