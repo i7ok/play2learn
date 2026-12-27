@@ -158,44 +158,6 @@ h1 { font-size: clamp(26px, 3vw, 40px); }
 .tile-authors > span { display: block; }
 .empty { color: var(--muted); }
 
-/* Сводная таблица коммитов над карточками — видна, когда в projects.js включён SHOW_COMMITS */
-.commits { width: fit-content; max-width: 100%; margin: 0 0 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--card); }
-.commits summary { display: flex; align-items: center; gap: 10px; padding: 8px 14px 8px 10px; border-radius: 13px; color: var(--muted); font-size: 14px; font-weight: 650; list-style: none; cursor: pointer; }
-.commits summary::-webkit-details-marker { display: none; }
-.commits summary::before { content: "+"; flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--violet-soft); color: var(--violet); font-size: 16px; line-height: 1; transition: transform .18s ease; }
-.commits[open] summary::before { transform: rotate(45deg); }
-.commits summary:hover { color: var(--violet); }
-.commits summary:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
-.commits table { margin: 2px 16px 0; border-collapse: collapse; font-size: 14px; }
-.commits th, .commits td { padding: 7px 0; border-top: 1px solid var(--line); text-align: left; vertical-align: baseline; }
-.commits thead th { padding-top: 0; border-top: 0; color: var(--muted); font-size: 12px; font-weight: 650; }
-.commits tbody th { padding-right: 20px; font-weight: 650; }
-.commits tbody th a { color: inherit; text-decoration-color: var(--line); text-underline-offset: .18em; }
-.commits tbody th a:hover { color: var(--violet); text-decoration-color: currentColor; }
-.commits tbody th a:focus-visible { outline: 3px solid var(--violet); outline-offset: 2px; }
-.commits .count { padding-right: 20px; text-align: right; }
-.commits td.count { font-weight: 800; font-variant-numeric: tabular-nums; }
-.commits .where { color: var(--muted); }
-/* Строки участников под проектом: без линии сверху, с отступом */
-.commits tr.person th, .commits tr.person td { padding: 0 0 5px; border-top: 0; font-size: 13px; }
-.commits tr.person th { padding-left: 14px; padding-right: 20px; color: var(--muted); font-weight: 500; }
-.commits tr.person td.count { padding-right: 20px; font-weight: 650; }
-.commits-note { max-width: 62ch; margin: 8px 16px 14px; color: var(--muted); font-size: 12px; }
-/* Узкий экран: в строке название и число, под ними — где коммиты */
-@media (max-width: 760px) {
-  .commits table, .commits tbody { display: block; }
-  .commits table { margin: 0 14px; }
-  .commits thead { display: none; }
-  .commits tr { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding: 7px 0; border-top: 1px solid var(--line); }
-  .commits th, .commits td { padding: 0; border-top: 0; }
-  .commits .count { padding-right: 0; }
-  .commits .where { grid-column: 1 / -1; font-size: 13px; }
-  .commits tr.person { grid-template-columns: minmax(0, 1fr) auto 3em; padding: 0 0 4px; border-top: 0; }
-  .commits tr.person td.count { padding-right: 0; }
-  .commits tr.person .where { grid-column: auto; text-align: right; }
-  .commits-note { margin: 8px 14px 14px; }
-}
-
 /* Карточка проекта */
 dialog {
   width: min(100% - 32px, 860px);
@@ -709,7 +671,7 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 <dialog id="sheet" aria-labelledby="sheet-title"></dialog>
 
 <!-- ?v= меняем при каждом обновлении данных, чтобы браузеры не показывали старые карточки из кэша -->
-<script src="students/projects.js?v=2026-12-27.1"></script>
+<script src="students/projects.js?v=2026-12-27.4"></script>
 <script src="data/faq.js?v=2026-12-07.3"></script>
 <script src="data/feedback.js?v=2026-12-03.3"></script>
 <script>
@@ -717,13 +679,12 @@ dialog > .assignment-cover { height: min(30vh, 240px); }
 const projects = [...(window.PROJECTS || [])].sort((a, b) => Boolean(b.submitted) - Boolean(a.submitted));
 const assignment = window.ASSIGNMENT;
 const faq = window.FAQ || [];
-// Шесть пунктов карточки проекта — общие для «Задания» и для работ студентов.
+// Пять пунктов карточки проекта — общие для «Задания» и для работ студентов.
 const FACTS = [
   ['authors', 'Участники'],
   ['algorithms', 'Алгоритмы'],
   ['mechanics', 'Правила алгоритмов как механики игры'],
   ['design', 'Дизайн игры'],
-  ['browserGame', 'Браузерная игра'],
   ['release', 'Релиз'],
 ];
 const grid = document.getElementById('projects');
@@ -857,8 +818,8 @@ function projectFact(project, key) {
       // Рядом с каждым участником — его коммиты и доля от всех коммитов команды.
       const total = commitTotal(project);
       return el('ul', {}, ...commitPeople(project).map(person => el('li', {},
-        person.name,
-        el('span', { className: 'commit-share', textContent: ` — ${person.count} ${commitWord(person.count)} · ${commitShare(person.count, total)}` }))));
+        `${person.name}\u00a0— `,   // перенос — после тире, иначе длинное отчество с числом не влезает на телефоне
+        el('span', { className: 'commit-share', textContent: `${person.count} ${commitWord(person.count)} · ${commitShare(person.count, total)}` }))));
     }
     case 'algorithms': return list(project.algorithms);
     case 'mechanics':
@@ -873,7 +834,6 @@ function projectFact(project, key) {
         project.repository ? link(project.repositoryLabel || 'Репозиторий', project.repository) : null);
       return design.note ? el('div', {}, links, el('p', { className: 'pending design-note', textContent: design.note })) : links;
     }
-    case 'browserGame': return maybeLink('Играть', project.browserGame);
     case 'release': return el('div', {}, maybeLink('Страница релиза', project.release), releaseScores(project.scores));
   }
 }
@@ -990,58 +950,15 @@ const commitShare = (count, total) => `${Math.round(100 * count / (total || 1))}
 
 // Сколько коммитов у каждого участника по всем репозиториям проекта — в порядке authors, без коммитов — с нулём.
 function commitPeople(project) {
-  const people = new Map(project.authors.map(name => [authorKey(name), { name, short: shortName(name), count: 0 }]));
+  const people = new Map(project.authors.map(name => [authorKey(name), { name, count: 0 }]));
   for (const part of project.commits) {
     for (const [who, count] of Object.entries(part.by || {})) {
       // Аккаунт, который не удалось сопоставить с участником, — по логину.
-      if (!people.has(who)) people.set(who, { name: `${who} (аккаунт на GitHub)`, short: who, count: 0 });
+      if (!people.has(who)) people.set(who, { name: `${who} (аккаунт на GitHub)`, count: 0 });
       people.get(who).count += count;
     }
   }
   return [...people.values()];
-}
-
-// Сводная таблица над карточками. Подписи репозиториев: [когда их несколько, рядом с числом; когда он один].
-const COMMIT_REPOS = {
-  game: ['игра', 'репозиторий игры'],
-  miniGame: ['мини-игра', 'репозиторий мини-игры'],
-  project: ['проект', 'репозиторий проекта'],
-};
-
-function commitsBlock() {
-  const counted = projects.filter(showsCommits);
-  if (!counted.length) return null;
-  const rows = counted.flatMap(project => {
-    const parts = project.commits;
-    const total = commitTotal(project);
-    const other = parts.reduce((sum, part) => sum + (part.otherBranches || 0), 0);
-    const where = parts.length > 1
-      ? parts.map(part => `${COMMIT_REPOS[part.repo][0]} — ${part.count}`).join(', ')
-      : COMMIT_REPOS[parts[0].repo][1];
-    const row = el('tr', {},
-      el('th', { scope: 'row' }, el('a', { href: `#${project.id}`, textContent: project.title })),
-      el('td', { className: 'count', textContent: total }),
-      el('td', { className: 'where', textContent: other ? `${where} (+${other} вне основной ветки)` : where }),
-    );
-    // Под проектом — сколько из этих коммитов сделал каждый участник и его доля, самые активные первыми.
-    const people = commitPeople(project).sort((a, b) => b.count - a.count);
-    return [row, ...people.map(person => el('tr', { className: 'person' },
-      el('th', { scope: 'row', textContent: person.short }),
-      el('td', { className: 'count', textContent: person.count }),
-      el('td', { className: 'where', textContent: commitShare(person.count, total) }),
-    ))];
-  });
-  const date = window.COMMITS_DATE ? ` Данные на ${window.COMMITS_DATE}.` : '';
-  return el('details', { className: 'commits' },
-    el('summary', { textContent: 'Сколько коммитов сделали команды и участники' }),
-    el('table', {},
-      el('thead', {}, el('tr', {},
-        el('th', { scope: 'col', textContent: 'Проект и участники' }),
-        el('th', { scope: 'col', className: 'count', textContent: 'Коммиты' }),
-        el('th', { scope: 'col', textContent: 'Где и доля' }))),
-      el('tbody', {}, ...rows)),
-    el('p', { className: 'commits-note', textContent: `Коммиты в репозиториях команд на GitHub: основная ветка, как в счётчике на странице репозитория, до сданной версии. Под проектом — сколько из них сделал каждый участник, включая слияния веток.${date}` }),
-  );
 }
 
 document.getElementById('students-preview').textContent =
@@ -1100,8 +1017,6 @@ projects.forEach(project => {
     ),
   ));
 });
-const commits = commitsBlock();
-if (commits) grid.before(commits);
 
 /* FAQ: вопросы по разделам, ответ раскрывается по клику */
 const faqRoot = document.getElementById('faq');
